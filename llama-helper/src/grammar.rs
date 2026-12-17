@@ -70,6 +70,7 @@ pub fn build_sampler(
                     .context("failed to build the grammar sampler")?
             }
             SamplerStage::Penalties => LlamaSampler::penalties(
+                model.n_vocab(),
                 sampling.penalty_last_n,
                 sampling.repeat_penalty,
                 sampling.frequency_penalty,

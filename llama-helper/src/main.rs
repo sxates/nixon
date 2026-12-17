@@ -12,7 +12,7 @@ use llama_cpp_2::context::params::LlamaContextParams;
 use llama_cpp_2::llama_backend::LlamaBackend;
 use llama_cpp_2::llama_batch::LlamaBatch;
 use llama_cpp_2::model::params::LlamaModelParams;
-use llama_cpp_2::model::{AddBos, LlamaModel};
+use llama_cpp_2::model::LlamaModel;
 use serde::{Deserialize, Serialize};
 
 mod grammar;
@@ -382,9 +382,11 @@ impl ModelState {
             .new_context(&self.backend, ctx_params)
             .context("unable to create the llama_context")?;
 
-        let tokens_list = model
-            .str_to_token(&prompt, AddBos::Always)
-            .with_context(|| "failed to tokenize prompt")?;
+        // add_special = always prepend BOS; parse_special = render chat-template markers
+        // (`<|im_start|>` etc.) as control tokens, as the old `str_to_token` did.
+        let vocab = model.vocab();
+        let tokens_list = vocab.tokenize(prompt.as_bytes(), true, true);
+        anyhow::ensure!(!tokens_list.is_empty(), "failed to tokenize prompt: no tokens");
 
         eprintln!("📝 Tokenized prompt: {} tokens", tokens_list.len());
 
@@ -407,6 +409,7 @@ impl ModelState {
         let mut n_cur = n_prompt_tokens;
         let mut decoder = encoding_rs::UTF_8.new_decoder();
         let mut output = String::new();
+        let mut piece: Vec<u8> = Vec::with_capacity(32);
 
         eprintln!("🔄 Starting generation (max_tokens: {})", max_tokens);
 
@@ -427,7 +430,7 @@ impl ModelState {
             let token = sampler.as_mut().sample(&ctx, batch.n_tokens() - 1);
             sampler.as_mut().accept(token);
 
-            if model.is_eog_token(token) {
+            if vocab.is_eog(token) {
                 eprintln!(
                     "✓ End-of-generation token reached (generated {} chars)",
                     output.len()
@@ -435,21 +438,12 @@ impl ModelState {
                 break;
             }
 
-            let output_bytes = match model.token_to_piece_bytes(token, 32, true, None) {
-                Err(llama_cpp_2::TokenToStringError::InsufficientBufferSpace(size)) => {
-                    let required_size: usize = size
-                        .checked_neg()
-                        .context("Invalid token piece buffer size")?
-                        .try_into()
-                        .context("Invalid token piece buffer size")?;
-                    model.token_to_piece_bytes(token, required_size, true, None)
-                }
-                result => result,
-            }
-            .context("Failed to convert token to bytes")?;
+            piece.clear();
+            vocab.token_to_piece_into(token, &mut piece, true, None);
+            let output_bytes = &piece;
 
             let mut token_text = String::with_capacity(32);
-            let _ = decoder.decode_to_string(&output_bytes, &mut token_text, false);
+            let _ = decoder.decode_to_string(output_bytes, &mut token_text, false);
             output.push_str(&token_text);
 
             // Check for model-specific stop tokens
