@@ -39,9 +39,9 @@ use std::time::Duration;
 use anyhow::{anyhow, Context, Result};
 use chrono::{DateTime, Utc};
 use oauth2::basic::{BasicClient, BasicErrorResponseType};
-use oauth2::reqwest::{async_http_client, AsyncHttpClientError};
 use oauth2::{
-    AuthUrl, AuthorizationCode, ClientId, ClientSecret, CsrfToken, PkceCodeChallenge,
+    AuthUrl, AuthorizationCode, ClientId, ClientSecret, CsrfToken, EndpointNotSet, EndpointSet,
+    PkceCodeChallenge,
     PkceCodeVerifier, RedirectUrl, RefreshToken, RequestTokenError, Scope, TokenResponse, TokenUrl,
 };
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -90,24 +90,51 @@ const EXPIRY_SLACK_SECS: i64 = 60;
 /// practice; Google access tokens live ~3600s).
 const DEFAULT_EXPIRY_SECS: u64 = 3600;
 
-/// Bound on one token-endpoint round trip (specs/0075). oauth2's
-/// `async_http_client` builds a reqwest client with no timeout, so a half-open
+/// Bound on one token-endpoint round trip (specs/0075). Without one, a half-open
 /// socket after sleep hung the hourly refresh — and the sync lock — forever.
 const TOKEN_HTTP_TIMEOUT: Duration = Duration::from_secs(15);
 
-/// `async_http_client` with [`TOKEN_HTTP_TIMEOUT`]. A timeout is a plain
-/// request error, never `invalid_grant`, so it can't set the reconnect latch.
+/// The oauth2 client as we configure it: auth + token endpoints set, nothing else.
+type GoogleClient =
+    BasicClient<EndpointSet, EndpointNotSet, EndpointNotSet, EndpointNotSet, EndpointSet>;
+
+/// A token-endpoint round trip that didn't produce an HTTP response.
+#[derive(Debug, thiserror::Error)]
+enum TokenHttpError {
+    #[error("Google did not answer within {}s", TOKEN_HTTP_TIMEOUT.as_secs())]
+    Timeout,
+    #[error("{0}")]
+    Request(#[from] reqwest::Error),
+    #[error("{0}")]
+    Response(#[from] http::Error),
+}
+
+/// oauth2's HTTP hook, sent through our reqwest with [`TOKEN_HTTP_TIMEOUT`] and no
+/// redirects (oauth2's advice: a redirecting token endpoint is never legitimate).
+/// A timeout is a plain request error, never `invalid_grant`, so it can't set the
+/// reconnect latch.
 async fn bounded_http_client(
     request: oauth2::HttpRequest,
-) -> Result<oauth2::HttpResponse, AsyncHttpClientError> {
-    tokio::time::timeout(TOKEN_HTTP_TIMEOUT, async_http_client(request))
+) -> Result<oauth2::HttpResponse, TokenHttpError> {
+    let client = reqwest::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .timeout(TOKEN_HTTP_TIMEOUT)
+        .build()?;
+    let response = client
+        .execute(request.try_into()?)
         .await
-        .unwrap_or_else(|_| {
-            Err(AsyncHttpClientError::Other(format!(
-                "Google did not answer within {}s",
-                TOKEN_HTTP_TIMEOUT.as_secs()
-            )))
-        })
+        .map_err(|e| if e.is_timeout() { TokenHttpError::Timeout } else { e.into() })?;
+    let mut builder = http::Response::builder()
+        .status(response.status())
+        .version(response.version());
+    for (name, value) in response.headers() {
+        builder = builder.header(name, value);
+    }
+    let body = response
+        .bytes()
+        .await
+        .map_err(|e| if e.is_timeout() { TokenHttpError::Timeout } else { e.into() })?;
+    Ok(builder.body(body.to_vec())?)
 }
 
 // ---------------------------------------------------------------------------
@@ -177,7 +204,7 @@ pub struct PendingConnect {
     /// The Google consent URL (PKCE challenge + state + scopes baked in).
     pub auth_url: String,
     listener: TcpListener,
-    client: BasicClient,
+    client: GoogleClient,
     expected_state: CsrfToken,
     pkce_verifier: PkceCodeVerifier,
     timeout: Duration,
@@ -247,7 +274,7 @@ impl PendingConnect {
             .client
             .exchange_code(AuthorizationCode::new(code))
             .set_pkce_verifier(self.pkce_verifier)
-            .request_async(bounded_http_client)
+            .request_async(&bounded_http_client)
             .await
             .map_err(|e| {
                 anyhow!(
@@ -376,7 +403,7 @@ fn clear_cached_access() {
 /// Refresh the access token through the stored refresh token and update the
 /// in-memory cache. Split from [`get_access_token`] so tests can point the
 /// client's token URL at a local mock endpoint.
-async fn refresh_with_client(client: &BasicClient, store: &dyn SecretStore) -> Result<TokenBundle> {
+async fn refresh_with_client(client: &GoogleClient, store: &dyn SecretStore) -> Result<TokenBundle> {
     let refresh = store
         .get(secrets::GCAL_REFRESH_TOKEN_ACCOUNT)
         .context("could not read the Google Calendar token from the Keychain")?
@@ -410,12 +437,12 @@ async fn refresh_with_client(client: &BasicClient, store: &dyn SecretStore) -> R
 /// One refresh-grant round trip, mapping Google's `invalid_grant` to the
 /// distinct [`AuthError::InvalidGrant`] marker.
 async fn request_refresh(
-    client: &BasicClient,
+    client: &GoogleClient,
     refresh_token: &str,
 ) -> Result<oauth2::basic::BasicTokenResponse> {
     client
         .exchange_refresh_token(&RefreshToken::new(refresh_token.to_string()))
-        .request_async(bounded_http_client)
+        .request_async(&bounded_http_client)
         .await
         .map_err(|e| match &e {
             RequestTokenError::ServerResponse(resp)
@@ -423,9 +450,7 @@ async fn request_refresh(
             {
                 anyhow::Error::new(AuthError::InvalidGrant)
             }
-            RequestTokenError::Request(AsyncHttpClientError::Other(msg)) => {
-                anyhow!("Google token refresh failed: {msg}")
-            }
+            RequestTokenError::Request(err) => anyhow!("Google token refresh failed: {err}"),
             // Display of the other variants carries endpoint/JSON error info,
             // never token material.
             _ => anyhow!("Google token refresh failed: {e}"),
@@ -464,22 +489,25 @@ fn build_client(
     client_secret: Option<&str>,
     token_url: &str,
     redirect_uri: &str,
-) -> Result<BasicClient> {
-    Ok(BasicClient::new(
-        ClientId::new(client_id.to_string()),
-        client_secret.map(|s| ClientSecret::new(s.to_string())),
-        AuthUrl::new(AUTH_ENDPOINT.to_string()).context("invalid Google auth endpoint")?,
-        Some(TokenUrl::new(token_url.to_string()).context("invalid Google token endpoint")?),
-    )
-    .set_redirect_uri(
-        RedirectUrl::new(redirect_uri.to_string()).context("invalid loopback redirect URI")?,
-    ))
+) -> Result<GoogleClient> {
+    let mut client = BasicClient::new(ClientId::new(client_id.to_string()))
+        .set_auth_uri(AuthUrl::new(AUTH_ENDPOINT.to_string()).context("invalid Google auth endpoint")?)
+        .set_token_uri(
+            TokenUrl::new(token_url.to_string()).context("invalid Google token endpoint")?,
+        )
+        .set_redirect_uri(
+            RedirectUrl::new(redirect_uri.to_string()).context("invalid loopback redirect URI")?,
+        );
+    if let Some(secret) = client_secret {
+        client = client.set_client_secret(ClientSecret::new(secret.to_string()));
+    }
+    Ok(client)
 }
 
 /// Build the consent URL: fresh PKCE S256 challenge + random `state`, the
 /// ADR-0010 scope pair, and `access_type=offline` + `prompt=consent` so Google
 /// actually issues a refresh token.
-fn build_auth_request(client: &BasicClient) -> (String, CsrfToken, PkceCodeVerifier) {
+fn build_auth_request(client: &GoogleClient) -> (String, CsrfToken, PkceCodeVerifier) {
     let (pkce_challenge, pkce_verifier) = PkceCodeChallenge::new_random_sha256();
     let mut request = client
         .authorize_url(CsrfToken::new_random)
@@ -667,7 +695,7 @@ mod tests {
         format!("http://{addr}/token")
     }
 
-    fn test_client(token_url: &str) -> BasicClient {
+    fn test_client(token_url: &str) -> GoogleClient {
         build_client("test-client-id", None, token_url, "http://127.0.0.1:1").unwrap()
     }
 

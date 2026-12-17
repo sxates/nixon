@@ -159,7 +159,14 @@ pub fn extract(
     let mut jobs: Vec<(usize, PathBuf, u64)> = Vec::new();
     for i in 0..archive.len() {
         let entry = archive.by_index(i)?;
-        let rel = safe_relative(entry.name())?;
+        // zip 9: a name that isn't valid text is an error; refuse it like any unsafe name.
+        let name = entry
+            .name()
+            .map_err(|_| {
+                BackupError::UnsafeEntry(String::from_utf8_lossy(entry.name_raw()).into_owned())
+            })?
+            .into_owned();
+        let rel = safe_relative(&name)?;
         if entry.is_dir() {
             continue;
         }
@@ -169,7 +176,7 @@ pub fn extract(
             Some("db") | Some("settings") => db_settings_dir.join(&rel),
             Some("recordings") => {
                 let Some(folder) = comps.next() else {
-                    return Err(BackupError::UnsafeEntry(entry.name().to_string()));
+                    return Err(BackupError::UnsafeEntry(name));
                 };
                 let folder = folder.as_os_str().to_string_lossy();
                 if let Some(w) = &wanted_folders {

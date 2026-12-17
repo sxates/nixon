@@ -52,7 +52,7 @@ fn opts(app_data: &Path, include_audio: bool) -> ExportOptions {
 fn names(zip: &Path) -> Vec<String> {
     let mut a = ZipArchive::new(fs::File::open(zip).unwrap()).unwrap();
     (0..a.len())
-        .map(|i| a.by_index(i).unwrap().name().to_string())
+        .map(|i| a.by_index(i).unwrap().name().unwrap().into_owned())
         .collect()
 }
 

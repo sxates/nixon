@@ -253,7 +253,7 @@ fn extract_zip(
                 // Skip entries with path traversal sequences (e.g., "../")
                 println!(
                     "cargo:warning=⚠️  Skipping suspicious ZIP entry: {}",
-                    file.name()
+                    file.name().unwrap_or_default()
                 );
                 continue;
             }

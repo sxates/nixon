@@ -49,9 +49,9 @@ openmp = ["whisper-rs/openmp"]     # OpenMP parallel processing
 
 [build-dependencies]
 tauri-build = { version = "2.3.0", features = [] }
-reqwest = { version = "0.11", features = ["blocking", "multipart", "json", "stream"] }
+reqwest = { version = "0.13", features = ["query", "form", "blocking", "multipart", "json", "stream"] }
 which = "6.0.1"
-zip = "2.2"           # ZIP extraction (Windows, macOS)
+zip = "9"           # ZIP extraction (Windows, macOS)
 tar = "0.4"           # TAR extraction (Linux)
 xz2 = "0.1"           # XZ decompression (Linux)
 
@@ -133,12 +133,13 @@ tokio = { version = "1.32.0", features = ["full", "tracing"] }
 tokio-util = "0.7"  # Utilities for tokio including CancellationToken
 async-trait = "0.1"  # Trait abstraction for async methods
 
-reqwest = { version = "0.11", features = ["blocking", "multipart", "json", "stream"] }
+reqwest = { version = "0.13", features = ["query", "form", "blocking", "multipart", "json", "stream"] }
 
 # Google Calendar OAuth (specs/0032, ADR-0010): authorization-code + PKCE loopback
 # flow. v4.x is the line that pairs with the reqwest 0.11 pin above — if reqwest
 # ever moves to 0.12, bump to oauth2 v5 in the same change (spec 0032 risk note).
-oauth2 = "4"
+oauth2 = { version = "5", default-features = false } # HTTP goes through our reqwest (google/oauth.rs)
+http = "1"                           # oauth2 5 request/response types
 
 # crossbeam
 crossbeam = "0.8.4"
@@ -165,9 +166,9 @@ symphonia = { version = "0.5.4", features = ["aac", "isomp4", "mp3", "flac", "og
 rand = "0.8.5"
 rayon = "1.10"
 rubato = "0.15.0"
-ringbuf = "0.4.8"
+ringbuf = "0.6"
 tempfile = "3.3.0"
-zip = "2.2"                          # Backup archives (specs/0092)
+zip = "9"                          # Backup archives (specs/0092)
 whatlang = "0.16.4"
 
 ffmpeg-sidecar = { git = "https://github.com/nathanbabcock/ffmpeg-sidecar", branch = "main" }
@@ -206,7 +207,7 @@ objc = "0.2.7"
 tauri-plugin-log = { version = "2.6.0", features = ["colored"] }
 anyhow = "1.0"
 time = { version = "0.3", features = ["formatting"] }
-reqwest = { version = "0.11", features = ["multipart", "json"] }
+reqwest = { version = "0.13", features = ["query", "form", "multipart", "json"] }
 core-graphics = "0.23"
 cidre = { git = "https://github.com/yury/cidre", rev = "a9587fa", features = ["av"] }
 # macOS Accessibility (AX) — read Zoom's mute state (specs/0049). `accessibility`
