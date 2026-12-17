@@ -492,7 +492,7 @@ fn a_prior_match_with_no_durable_person_never_auto_labels() {
 }
 
 #[test]
-fn several_speaker_rows_from_ONE_meeting_are_not_several_meetings() {
+fn several_speaker_rows_from_one_meeting_are_not_several_meetings() {
     // specs/0064 W2 review — a meeting that over-clusters a person into three speaker rows
     // the user then labels identically must NOT satisfy the repetition tier. Repetition
     // across separate meetings is the corroboration; three rows from one meeting is one

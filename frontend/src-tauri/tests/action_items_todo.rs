@@ -717,7 +717,7 @@ async fn topic_keeps_done_items_until_cleared_and_shows_them_again_when_redone()
     // Clearing is per topic: another topic's id does nothing.
     let other = topic(pool, "Other").await;
     assert_eq!(
-        Todo::clear_done_for_topic(pool, &other, &[item.clone()])
+        Todo::clear_done_for_topic(pool, &other, std::slice::from_ref(&item))
             .await
             .unwrap(),
         0

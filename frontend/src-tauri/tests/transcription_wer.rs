@@ -56,15 +56,12 @@ fn eval_dir() -> Option<PathBuf> {
     let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("..")
         .join("..");
-    for candidate in [
+    [
         repo_root.join("..").join("zoom-samples"),
         repo_root.join("..").join("..").join("zoom-samples"),
-    ] {
-        if candidate.is_dir() {
-            return Some(candidate);
-        }
-    }
-    None
+    ]
+    .into_iter()
+    .find(|candidate| candidate.is_dir())
 }
 
 /// One sample: the media file and its Zoom VTT.

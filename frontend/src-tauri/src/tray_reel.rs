@@ -92,7 +92,7 @@ pub fn idle_icon() -> Image<'static> {
 /// template flag, which is how the old icons ended up black on a menu bar where every
 /// other icon is white.
 fn set_frame<R: Runtime>(tray: &TrayIcon<R>, icon: Image<'static>) {
-    if let Err(e) = tray.set_icon_with_as_template(Some(icon), true) {
+    if let Err(e) = tray.set_icon_templated(Some(icon)) {
         log::warn!("Tray: Failed to set icon: {:?}", e);
     }
 }
