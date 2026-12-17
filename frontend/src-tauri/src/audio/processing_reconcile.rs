@@ -49,7 +49,8 @@ pub async fn reconcile_stranded_live_markers(
         sql.push_str(&vec!["?"; skip_meeting_ids.len()].join(","));
         sql.push(')');
     }
-    let mut query = sqlx::query(&sql).bind(MODE_DEFER).bind(MODE_LIVE);
+    // sql-safe: only "?" placeholders built from a count
+    let mut query = sqlx::query(sqlx::AssertSqlSafe(sql.as_str())).bind(MODE_DEFER).bind(MODE_LIVE);
     for id in skip_meeting_ids {
         query = query.bind(id);
     }

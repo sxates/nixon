@@ -132,7 +132,8 @@ impl SettingsRepository {
             "#,
             api_key_column, api_key_column
         );
-        sqlx::query(&query).bind(&db_value).execute(pool).await?;
+        // sql-safe: column name comes from a hard-coded match/array, not user input
+        sqlx::query(sqlx::AssertSqlSafe(query.as_str())).bind(&db_value).execute(pool).await?;
 
         Ok(())
     }
@@ -167,7 +168,8 @@ impl SettingsRepository {
             api_key_column
         );
         let db_value: Option<Option<String>> =
-            sqlx::query_scalar(&query).fetch_optional(pool).await?;
+            // sql-safe: column name comes from a hard-coded match/array, not user input
+            sqlx::query_scalar(sqlx::AssertSqlSafe(query.as_str())).fetch_optional(pool).await?;
         Ok(crate::secrets::resolve_secret(
             crate::secrets::store(),
             &crate::secrets::llm_account(provider),
@@ -253,7 +255,8 @@ impl SettingsRepository {
             crate::config::DEFAULT_PARAKEET_MODEL,
             api_key_column
         );
-        sqlx::query(&query).bind(&db_value).execute(pool).await?;
+        // sql-safe: column name comes from a hard-coded match/array, not user input
+        sqlx::query(sqlx::AssertSqlSafe(query.as_str())).bind(&db_value).execute(pool).await?;
 
         Ok(())
     }
@@ -282,7 +285,8 @@ impl SettingsRepository {
             api_key_column
         );
         let db_value: Option<Option<String>> =
-            sqlx::query_scalar(&query).fetch_optional(pool).await?;
+            // sql-safe: column name comes from a hard-coded match/array, not user input
+            sqlx::query_scalar(sqlx::AssertSqlSafe(query.as_str())).fetch_optional(pool).await?;
         Ok(crate::secrets::resolve_secret(
             crate::secrets::store(),
             &crate::secrets::transcript_account(provider),
@@ -325,7 +329,8 @@ impl SettingsRepository {
             "UPDATE settings SET {} = NULL WHERE id = '1'",
             api_key_column
         );
-        sqlx::query(&query).execute(pool).await?;
+        // sql-safe: column name comes from a hard-coded match/array, not user input
+        sqlx::query(sqlx::AssertSqlSafe(query.as_str())).execute(pool).await?;
         crate::secrets::delete_secret(
             crate::secrets::store(),
             &crate::secrets::llm_account(provider),
@@ -496,7 +501,8 @@ impl SettingsRepository {
                 let db_value = db_value_for_save(Some(store), &llm_account(provider), key);
                 if db_value == KEYCHAIN_SENTINEL {
                     let query = format!("UPDATE settings SET \"{column}\" = $1 WHERE id = '1'");
-                    sqlx::query(&query).bind(&db_value).execute(pool).await?;
+                    // sql-safe: column name comes from a hard-coded match/array, not user input
+                    sqlx::query(sqlx::AssertSqlSafe(query.as_str())).bind(&db_value).execute(pool).await?;
                     migrated += 1;
                 }
                 // On store failure db_value_for_save already logged a warning and
@@ -553,7 +559,8 @@ impl SettingsRepository {
                 if db_value == KEYCHAIN_SENTINEL {
                     let query =
                         format!("UPDATE transcript_settings SET \"{column}\" = $1 WHERE id = '1'");
-                    sqlx::query(&query).bind(&db_value).execute(pool).await?;
+                    // sql-safe: column name comes from a hard-coded match/array, not user input
+                    sqlx::query(sqlx::AssertSqlSafe(query.as_str())).bind(&db_value).execute(pool).await?;
                     migrated += 1;
                 }
             }

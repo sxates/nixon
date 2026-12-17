@@ -258,7 +258,8 @@ pub async fn list_meetings(pool: &SqlitePool, scheme: &str, args: ListArgs) -> R
          ORDER BY datetime(m.created_at) DESC, m.created_at DESC, m.id
          LIMIT ?"
     );
-    let mut query = sqlx::query_as::<_, ListRow>(&sql);
+    // sql-safe: const DATE_LABEL_SQL + fixed filter fragments with ? placeholders (user values are bound)
+    let mut query = sqlx::query_as::<_, ListRow>(sqlx::AssertSqlSafe(sql.as_str()));
     for b in &binds {
         query = query.bind(b);
     }
@@ -335,9 +336,10 @@ pub async fn get_meeting(pool: &SqlitePool, scheme: &str, args: GetArgs) -> Resu
     let wants = |p: &str| parts.iter().any(|x| x == p);
     let id = args.meeting_id.trim();
 
-    let meeting: Option<(String, String)> = sqlx::query_as(&format!(
+    // sql-safe: const DATE_LABEL_SQL + fixed filter fragments with ? placeholders (user values are bound)
+    let meeting: Option<(String, String)> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT m.title, {DATE_LABEL_SQL} FROM meetings m WHERE m.id = ?"
-    ))
+    )))
     .bind(id)
     .fetch_optional(pool)
     .await
@@ -532,7 +534,8 @@ async fn transcript_page(
     }
 
     let count_sql = format!("SELECT COUNT(*) FROM transcripts t WHERE t.meeting_id = ?{filter}");
-    let mut count = sqlx::query_scalar::<_, i64>(&count_sql).bind(id);
+    // sql-safe: const DATE_LABEL_SQL + fixed filter fragments with ? placeholders (user values are bound)
+    let mut count = sqlx::query_scalar::<_, i64>(sqlx::AssertSqlSafe(count_sql.as_str())).bind(id);
     for b in &binds {
         count = count.bind(b);
     }
@@ -550,7 +553,8 @@ async fn transcript_page(
          ORDER BY t.audio_start_time IS NULL, t.audio_start_time, t.timestamp, t.rowid
          LIMIT ? OFFSET ?"
     );
-    let mut rows = sqlx::query_as::<_, TranscriptRow>(&rows_sql).bind(id);
+    // sql-safe: const DATE_LABEL_SQL + fixed filter fragments with ? placeholders (user values are bound)
+    let mut rows = sqlx::query_as::<_, TranscriptRow>(sqlx::AssertSqlSafe(rows_sql.as_str())).bind(id);
     for b in &binds {
         rows = rows.bind(b);
     }

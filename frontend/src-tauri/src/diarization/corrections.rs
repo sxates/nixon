@@ -278,7 +278,8 @@ async fn capture_retraction_targets(
            AND id IN ({placeholders})
          GROUP BY speaker"
     );
-    let mut span_q = sqlx::query_as::<_, (String, i64)>(&span_sql)
+    // sql-safe: only "?" placeholders built from a count
+    let mut span_q = sqlx::query_as::<_, (String, i64)>(sqlx::AssertSqlSafe(span_sql.as_str()))
         .bind(meeting_id)
         .bind(new_speaker_key);
     for id in transcript_ids {

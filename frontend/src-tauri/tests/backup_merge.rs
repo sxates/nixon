@@ -47,7 +47,7 @@ fn make_folder(root: &Path, name: &str) -> PathBuf {
     f
 }
 
-async fn exec(pool: &SqlitePool, sql: &str) {
+async fn exec(pool: &SqlitePool, sql: &'static str) {
     sqlx::query(sql)
         .execute(pool)
         .await
@@ -99,7 +99,7 @@ async fn add_topic(pool: &SqlitePool, id: &str, sort: i64) {
         .unwrap();
 }
 
-async fn count(pool: &SqlitePool, sql: &str) -> i64 {
+async fn count(pool: &SqlitePool, sql: &'static str) -> i64 {
     sqlx::query_scalar(sql).fetch_one(pool).await.unwrap()
 }
 
@@ -137,7 +137,8 @@ async fn dump_where(pool: &SqlitePool, filter: Option<(&str, &str)>) -> String {
             "SELECT {} FROM \"{t}\"{where_sql} ORDER BY rowid",
             quoted.join(" || '|' || ")
         );
-        let mut q = sqlx::query_scalar::<_, String>(&sql);
+        // sql-safe: test-only; tables and columns of the test's own fixture DB
+        let mut q = sqlx::query_scalar::<_, String>(sqlx::AssertSqlSafe(sql));
         if let Some(v) = bind {
             q = q.bind(v);
         }

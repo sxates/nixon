@@ -76,7 +76,8 @@ impl TranscriptSpeakerOverridesRepository {
             "UPDATE transcripts SET speaker = ? WHERE meeting_id = ? AND id IN ({placeholders}) \
              RETURNING id"
         );
-        let mut update_q = sqlx::query_scalar::<_, String>(&update_sql)
+        // sql-safe: only "?" placeholders built from a count
+        let mut update_q = sqlx::query_scalar::<_, String>(sqlx::AssertSqlSafe(update_sql.as_str()))
             .bind(speaker_key)
             .bind(meeting_id);
         for id in transcript_ids {
@@ -98,7 +99,8 @@ impl TranscriptSpeakerOverridesRepository {
                  speaker_key = excluded.speaker_key,
                  meeting_id  = excluded.meeting_id"
         );
-        let mut insert_q = sqlx::query(&insert_sql);
+        // sql-safe: only "?" placeholders built from a count
+        let mut insert_q = sqlx::query(sqlx::AssertSqlSafe(insert_sql.as_str()));
         for id in &applied_ids {
             insert_q = insert_q
                 .bind(meeting_id)

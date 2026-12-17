@@ -48,14 +48,15 @@ impl MeetingsRepository {
     pub async fn list_deferred_candidates(
         pool: &SqlitePool,
     ) -> Result<Vec<DeferredCandidateRow>, SqlxError> {
-        sqlx::query_as::<_, DeferredCandidateRow>(&format!(
+        // sql-safe: fixed alias literal via awaiting_transcription_sql
+        sqlx::query_as::<_, DeferredCandidateRow>(sqlx::AssertSqlSafe(format!(
             "SELECT m.id, m.title, m.folder_path, m.processing_mode, m.created_at,
                     (SELECT COUNT(*) FROM transcripts t WHERE t.meeting_id = m.id) AS transcript_count
              FROM meetings m
              WHERE m.folder_path IS NOT NULL AND {}
              ORDER BY m.created_at ASC",
             crate::audio::lifecycle::state::awaiting_transcription_sql("m")
-        ))
+        )))
         .fetch_all(pool)
         .await
     }

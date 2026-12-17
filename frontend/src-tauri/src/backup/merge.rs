@@ -366,7 +366,8 @@ pub async fn end(conn: &mut SqliteConnection, commit: bool) -> Result<bool, Back
         let _ = sqlx::query("ROLLBACK").execute(&mut *conn).await;
     }
     for t in ["new_meetings", "new_action_items", "new_topics", "person_map", "prompt_map"] {
-        let _ = sqlx::query(&format!("DROP TABLE IF EXISTS temp.{t}")).execute(&mut *conn).await;
+        // sql-safe: table names from hard-coded arrays in this function
+        let _ = sqlx::query(sqlx::AssertSqlSafe(format!("DROP TABLE IF EXISTS temp.{t}"))).execute(&mut *conn).await;
     }
     let forced = detach_forced_to_fail(conn).await;
     let detached = !forced
@@ -393,11 +394,13 @@ pub async fn insert_missing(conn: &mut SqliteConnection) -> Result<MergeCounts, 
         ("new_action_items", "action_items"),
         ("new_topics", "topics"),
     ] {
-        sqlx::query(&format!("DROP TABLE IF EXISTS temp.{tmp}")).execute(&mut *conn).await?;
-        sqlx::query(&format!(
+        // sql-safe: table names from hard-coded arrays in this function
+        sqlx::query(sqlx::AssertSqlSafe(format!("DROP TABLE IF EXISTS temp.{tmp}"))).execute(&mut *conn).await?;
+        // sql-safe: table names from hard-coded arrays in this function
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "CREATE TEMP TABLE {tmp} AS SELECT id FROM backup.{s} WHERE id NOT IN (SELECT id FROM main.{s})",
             s = q(src)
-        ))
+        )))
         .execute(&mut *conn)
         .await?;
     }
@@ -418,13 +421,16 @@ pub async fn insert_missing(conn: &mut SqliteConnection) -> Result<MergeCounts, 
              WHERE b.in_library = 1 AND b.id NOT IN (SELECT id FROM main.summary_prompts)",
         ),
     ] {
-        sqlx::query(&format!("DROP TABLE IF EXISTS temp.{tmp}")).execute(&mut *conn).await?;
-        sqlx::query(&format!("CREATE TEMP TABLE {tmp} AS {sql}")).execute(&mut *conn).await?;
+        // sql-safe: table names from hard-coded arrays in this function
+        sqlx::query(sqlx::AssertSqlSafe(format!("DROP TABLE IF EXISTS temp.{tmp}"))).execute(&mut *conn).await?;
+        // sql-safe: table names from hard-coded arrays in this function
+        sqlx::query(sqlx::AssertSqlSafe(format!("CREATE TEMP TABLE {tmp} AS {sql}"))).execute(&mut *conn).await?;
     }
     let mut base: HashMap<&str, i64> = HashMap::new();
     for t in ["action_items", "topics"] {
         let next: i64 =
-            sqlx::query_scalar(&format!("SELECT COALESCE(MAX(sort_order), -1) + 1 FROM main.{t}"))
+            // sql-safe: table names from hard-coded arrays in this function
+            sqlx::query_scalar(sqlx::AssertSqlSafe(format!("SELECT COALESCE(MAX(sort_order), -1) + 1 FROM main.{t}")))
                 .fetch_one(&mut *conn)
                 .await?;
         base.insert(t, next);
@@ -438,7 +444,10 @@ pub async fn insert_missing(conn: &mut SqliteConnection) -> Result<MergeCounts, 
                 .fetch_all(&mut *conn)
                 .await?;
         let own: Vec<&Ref> = refs.iter().filter(|r| &r.table == table).collect();
-        let inserted = sqlx::query(&insert_sql(table, *class, &cols, &own))
+        // sql-safe: `table` passed the CLASSIFICATION allow-list; columns and refs come from
+        // SQLite's catalog and every identifier goes through q() (quote-doubling), so no
+        // name — even from an imported backup — can leave its quoted identifier.
+        let inserted = sqlx::query(sqlx::AssertSqlSafe(insert_sql(table, *class, &cols, &own)))
             .execute(&mut *conn)
             .await?
             .rows_affected() as u32;
@@ -458,15 +467,17 @@ pub async fn insert_missing(conn: &mut SqliteConnection) -> Result<MergeCounts, 
     }
 
     for t in ["action_items", "topics"] {
-        let ids: Vec<String> = sqlx::query_scalar(&format!(
+        // sql-safe: table names from hard-coded arrays in this function
+        let ids: Vec<String> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
             "SELECT b.id FROM backup.{t} AS b WHERE b.id IN (SELECT id FROM temp.new_{t}) \
              AND b.id IN (SELECT id FROM main.{t}) \
              ORDER BY b.sort_order IS NULL, b.sort_order, b.rowid"
-        ))
+        )))
         .fetch_all(&mut *conn)
         .await?;
         for (i, id) in ids.iter().enumerate() {
-            sqlx::query(&format!("UPDATE main.{t} SET sort_order = ? WHERE id = ?"))
+            // sql-safe: table names from hard-coded arrays in this function
+            sqlx::query(sqlx::AssertSqlSafe(format!("UPDATE main.{t} SET sort_order = ? WHERE id = ?")))
                 .bind(base[t] + i as i64)
                 .bind(id)
                 .execute(&mut *conn)

@@ -89,7 +89,8 @@ impl MeetingsRepository {
         // be unaffiliated — NULL calendar_series_key and no link row pointing at a
         // DIFFERENT series — so same-titled distinct series never cross-match; a keyless
         // lookup keeps the unrestricted title match (keyed priors included).
-        let rows: Vec<(String,)> = sqlx::query_as(&format!(
+        // sql-safe: const HAS_CONTENT only
+        let rows: Vec<(String,)> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
             "SELECT m.id FROM meetings m \
              LEFT JOIN meeting_series_links l ON l.meeting_id = m.id \
              WHERE m.origin = 'recorded' AND m.created_at < ?2 \
@@ -100,7 +101,7 @@ impl MeetingsRepository {
                                 AND (l.series_key IS NULL OR l.series_key = ?1))) ) ) \
                AND {HAS_CONTENT} \
              ORDER BY m.created_at DESC LIMIT ?4"
-        ))
+        )))
         .bind(key)
         .bind(before)
         .bind(title)

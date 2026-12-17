@@ -114,7 +114,8 @@ impl ActionItemTodoRepository {
                OR (triage = 'record' AND meeting_id = ?)) \
              ORDER BY (triage = 'listed') DESC, assignee_is_self DESC, created_at ASC, id ASC"
         );
-        let mut q = sqlx::query_as::<_, ActionItem>(&sql);
+        // sql-safe: only "?" placeholders built from a count + const SELECT
+        let mut q = sqlx::query_as::<_, ActionItem>(sqlx::AssertSqlSafe(sql.as_str()));
         for id in prior.iter().chain(prior.iter()) {
             q = q.bind(id);
         }
@@ -180,7 +181,8 @@ impl ActionItemTodoRepository {
             "UPDATE action_items SET topic_cleared_at = ? \
              WHERE topic_id = ? AND status = 'completed' AND id IN ({ph})"
         );
-        let mut q = sqlx::query(&sql)
+        // sql-safe: only "?" placeholders built from a count
+        let mut q = sqlx::query(sqlx::AssertSqlSafe(sql.as_str()))
             .bind(chrono::Utc::now().to_rfc3339())
             .bind(topic_id);
         for id in ids {
@@ -208,7 +210,8 @@ impl ActionItemTodoRepository {
              WHERE {filter} ORDER BY {order}",
             latest_join()
         );
-        let mut q = sqlx::query_as::<_, TodoRow>(&sql);
+        // sql-safe: filter/order are literals from rows() callers; consts only
+        let mut q = sqlx::query_as::<_, TodoRow>(sqlx::AssertSqlSafe(sql.as_str()));
         if let Some(b) = bind {
             q = q.bind(b);
         }
@@ -405,7 +408,8 @@ impl ActionItemTodoRepository {
     ) -> Result<Vec<String>, SqlxError> {
         let cutoff = (Utc::now() - Duration::days(days)).to_rfc3339();
         let now = Utc::now().to_rfc3339();
-        sqlx::query_scalar::<_, String>(&format!(
+        // sql-safe: const fragments / hard-coded table names
+        sqlx::query_scalar::<_, String>(sqlx::AssertSqlSafe(format!(
             "UPDATE action_items SET status = 'dismissed', completed_at = NULL, \
              user_edited = 1, updated_at = ? WHERE id IN (\
                SELECT ai.id FROM action_items ai {} \
@@ -413,7 +417,7 @@ impl ActionItemTodoRepository {
                  AND lm.created_at IS NOT NULL AND julianday(lm.created_at) < julianday(?)) \
              RETURNING id",
             latest_join()
-        ))
+        )))
         .bind(&now)
         .bind(&cutoff)
         .fetch_all(pool)
@@ -540,10 +544,11 @@ pub async fn cascade_meeting_delete(
     .await?;
 
     for table in ["action_item_people", "action_item_sources"] {
-        sqlx::query(&format!(
+        // sql-safe: const fragments / hard-coded table names
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "DELETE FROM {table} WHERE action_item_id IN
              (SELECT id FROM action_items WHERE meeting_id = ?)"
-        ))
+        )))
         .bind(meeting_id)
         .execute(&mut *tx)
         .await?;
@@ -643,7 +648,8 @@ pub(crate) async fn apply_sources_in_tx(
 pub(crate) async fn delete_item_with_links(pool: &SqlitePool, id: &str) -> Result<bool, SqlxError> {
     let mut tx = pool.begin().await?;
     for table in ["action_item_sources", "action_item_people"] {
-        sqlx::query(&format!("DELETE FROM {table} WHERE action_item_id = ?"))
+        // sql-safe: const fragments / hard-coded table names
+        sqlx::query(sqlx::AssertSqlSafe(format!("DELETE FROM {table} WHERE action_item_id = ?")))
             .bind(id)
             .execute(&mut *tx)
             .await?;
@@ -692,10 +698,11 @@ pub(crate) async fn delete_or_detach_in_tx(
     .fetch_optional(&mut *tx)
     .await?;
     if let Some(other) = other {
-        let moved = sqlx::query(&format!(
+        // sql-safe: const fragments / hard-coded table names
+        let moved = sqlx::query(sqlx::AssertSqlSafe(format!(
             "UPDATE OR IGNORE action_items SET meeting_id = ?1 \
              WHERE id = ?2 AND meeting_id = ?3 AND {PRISTINE}"
-        ))
+        )))
         .bind(&other)
         .bind(item_id)
         .bind(meeting_id)
@@ -713,9 +720,10 @@ pub(crate) async fn delete_or_detach_in_tx(
         }
         return Ok(());
     }
-    let deleted = sqlx::query(&format!(
+    // sql-safe: const fragments / hard-coded table names
+    let deleted = sqlx::query(sqlx::AssertSqlSafe(format!(
         "DELETE FROM action_items WHERE id = ? AND meeting_id = ? AND {PRISTINE}"
-    ))
+    )))
     .bind(item_id)
     .bind(meeting_id)
     .execute(&mut *tx)
@@ -723,7 +731,8 @@ pub(crate) async fn delete_or_detach_in_tx(
     .rows_affected();
     if deleted == 1 {
         for table in ["action_item_sources", "action_item_people"] {
-            sqlx::query(&format!("DELETE FROM {table} WHERE action_item_id = ?"))
+            // sql-safe: const fragments / hard-coded table names
+            sqlx::query(sqlx::AssertSqlSafe(format!("DELETE FROM {table} WHERE action_item_id = ?")))
                 .bind(item_id)
                 .execute(&mut *tx)
                 .await?;

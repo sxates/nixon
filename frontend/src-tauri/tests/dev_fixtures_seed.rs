@@ -207,7 +207,8 @@ async fn remove_meeting_rows_deletes_only_that_meeting() {
         ("meeting_notes", "meeting_id"),
     ] {
         let sql = format!("SELECT COUNT(*) FROM {table} WHERE {col} = 'demo-02'");
-        let (n,): (i64,) = sqlx::query_as(&sql).fetch_one(db.pool()).await.unwrap();
+        // sql-safe: table/column names come from the hard-coded list above
+        let (n,): (i64,) = sqlx::query_as(sqlx::AssertSqlSafe(sql.as_str())).fetch_one(db.pool()).await.unwrap();
         assert_eq!(
             n, 0,
             "table {table} still has demo-02 rows after remove_meeting_rows"

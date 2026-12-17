@@ -107,12 +107,13 @@ async fn label_for(pool: &SqlitePool, link: &TopicLink) -> Result<String> {
             .await
             .unwrap_or_else(|_| link.ref_.clone()));
     }
-    let newest: Option<String> = sqlx::query_scalar(&format!(
+    // sql-safe: const MATCHES_LINK / hard-coded table names
+    let newest: Option<String> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
         "SELECT m.title FROM topic_links tl, meetings m
          LEFT JOIN meeting_series_links l ON l.meeting_id = m.id
          WHERE tl.topic_id = ?1 AND tl.kind = ?2 AND tl.ref = ?3 AND {MATCHES_LINK}
          ORDER BY m.created_at DESC LIMIT 1"
-    ))
+    )))
     .bind(&link.topic_id)
     .bind(link.kind.as_str())
     .bind(&link.ref_)
@@ -205,7 +206,8 @@ pub async fn topics_for_meeting(
     meeting_id: &str,
     open_only: bool,
 ) -> Result<Vec<Topic>> {
-    Ok(sqlx::query_as::<_, Topic>(&format!(
+    // sql-safe: const MATCHES_LINK / hard-coded table names
+    Ok(sqlx::query_as::<_, Topic>(sqlx::AssertSqlSafe(format!(
         "SELECT DISTINCT t.id, t.name, t.description, t.status, t.notes_markdown, t.notes_json,
                 t.created_at, t.updated_at, t.closed_at, t.sort_order, t.starred,
                 t.hide_from_todo
@@ -215,7 +217,7 @@ pub async fn topics_for_meeting(
          LEFT JOIN meeting_series_links l ON l.meeting_id = m.id
          WHERE (?2 = 0 OR t.status = 'open') AND {MATCHES_LINK}
          ORDER BY t.name COLLATE NOCASE, t.id"
-    ))
+    )))
     .bind(meeting_id)
     .bind(open_only as i64)
     .fetch_all(pool)
@@ -296,14 +298,15 @@ pub async fn recent_summarised_meetings(
     topic_id: &str,
     limit: usize,
 ) -> Result<Vec<String>> {
-    let rows: Vec<(String,)> = sqlx::query_as(&format!(
+    // sql-safe: const MATCHES_LINK / hard-coded table names
+    let rows: Vec<(String,)> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT m.id FROM meetings m
          LEFT JOIN meeting_series_links l ON l.meeting_id = m.id
          WHERE EXISTS (SELECT 1 FROM topic_links tl WHERE tl.topic_id = ?1 AND {MATCHES_LINK})
            AND EXISTS (SELECT 1 FROM summary_processes sp
                        WHERE sp.meeting_id = m.id AND sp.status = 'completed')
          ORDER BY m.created_at DESC, m.id LIMIT ?2"
-    ))
+    )))
     .bind(topic_id)
     .bind(limit as i64)
     .fetch_all(pool)

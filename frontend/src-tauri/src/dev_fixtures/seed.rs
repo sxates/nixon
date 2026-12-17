@@ -93,13 +93,15 @@ const REAL_DATA_CACHE_TABLES: &[&str] = &[
 pub async fn wipe(pool: &SqlitePool) -> Result<()> {
     let mut tx = pool.begin().await?;
     for t in WIPE_TABLES {
-        sqlx::query(&format!("DELETE FROM {t}"))
+        // sql-safe: table names from hard-coded const lists
+        sqlx::query(sqlx::AssertSqlSafe(format!("DELETE FROM {t}")))
             .execute(&mut *tx)
             .await
             .with_context(|| format!("wipe {t}"))?;
     }
     for t in REAL_DATA_CACHE_TABLES {
-        sqlx::query(&format!("DELETE FROM {t}"))
+        // sql-safe: table names from hard-coded const lists
+        sqlx::query(sqlx::AssertSqlSafe(format!("DELETE FROM {t}")))
             .execute(&mut *tx)
             .await
             .with_context(|| format!("wipe {t}"))?;
@@ -127,7 +129,8 @@ pub async fn wipe(pool: &SqlitePool) -> Result<()> {
 pub async fn remove_meeting_rows(pool: &SqlitePool, meeting_id: &str) -> Result<()> {
     let mut tx = pool.begin().await?;
     for t in MEETING_SCOPED_TABLES {
-        sqlx::query(&format!("DELETE FROM {t} WHERE meeting_id = ?"))
+        // sql-safe: table names from hard-coded const lists
+        sqlx::query(sqlx::AssertSqlSafe(format!("DELETE FROM {t} WHERE meeting_id = ?")))
             .bind(meeting_id)
             .execute(&mut *tx)
             .await

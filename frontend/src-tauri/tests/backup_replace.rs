@@ -49,7 +49,7 @@ fn make_folder(root: &Path, name: &str) -> PathBuf {
     f
 }
 
-async fn exec(pool: &SqlitePool, sql: &str) {
+async fn exec(pool: &SqlitePool, sql: &'static str) {
     sqlx::query(sql).execute(pool).await.unwrap_or_else(|e| panic!("{sql}: {e}"));
 }
 
@@ -131,10 +131,11 @@ async fn reopen(b: &Profile) -> DatabaseManager {
 }
 
 async fn count(pool: &SqlitePool, sql: &str) -> i64 {
-    sqlx::query_scalar(sql).fetch_one(pool).await.unwrap()
+    // sql-safe: test helper; callers pass literals or hard-coded table names
+    sqlx::query_scalar(sqlx::AssertSqlSafe(sql)).fetch_one(pool).await.unwrap()
 }
 
-async fn ids(pool: &SqlitePool, sql: &str) -> Vec<String> {
+async fn ids(pool: &SqlitePool, sql: &'static str) -> Vec<String> {
     sqlx::query_scalar(sql).fetch_all(pool).await.unwrap()
 }
 

@@ -121,7 +121,8 @@ pub(crate) async fn fetch_hits(
         .replace("{date_label}", DATE_LABEL_SQL)
         .replace("{per_meeting}", &TRANSCRIPT_HITS_PER_MEETING.to_string())
         .replace("{dates}", &date_sql);
-    let mut query = sqlx::query_as::<_, HitRow>(&sql)
+    // sql-safe: const template + const label + DateRange fragments (fixed text, ? placeholders)
+    let mut query = sqlx::query_as::<_, HitRow>(sqlx::AssertSqlSafe(sql.as_str()))
         .bind(expr)
         .bind(expr)
         .bind(expr);

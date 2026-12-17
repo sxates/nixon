@@ -293,7 +293,8 @@ impl SearchRepository {
                 Self::push_scope_filters(scope, &mut scope_sql, &mut binds);
                 let sql = METADATA_FALLBACK_SQL_TEMPLATE.replace("{scope}", &scope_sql);
 
-                let mut query = sqlx::query_as::<_, (String, String, String, i64)>(&sql);
+                // sql-safe: const templates + scope filter fragments (fixed text, ? placeholders)
+                let mut query = sqlx::query_as::<_, (String, String, String, i64)>(sqlx::AssertSqlSafe(sql.as_str()));
                 for bind in &binds {
                     query = query.bind(bind);
                 }
@@ -357,7 +358,8 @@ impl SearchRepository {
             Self::push_scope_filters(scope, &mut sql, &mut binds);
             sql.push_str(" ORDER BY m.created_at DESC");
 
-            let mut query = sqlx::query_as::<_, (String, String, String)>(&sql);
+            // sql-safe: only "?" placeholders built from a count + scope filter fragments
+            let mut query = sqlx::query_as::<_, (String, String, String)>(sqlx::AssertSqlSafe(sql.as_str()));
             for bind in &binds {
                 query = query.bind(bind);
             }
@@ -401,7 +403,8 @@ impl SearchRepository {
             Option<String>,
             i64,
         );
-        let mut query = sqlx::query_as::<_, Row>(&sql)
+        // sql-safe: const templates + scope filter fragments (fixed text, ? placeholders)
+        let mut query = sqlx::query_as::<_, Row>(sqlx::AssertSqlSafe(sql.as_str()))
             .bind(match_expr)
             .bind(TRANSCRIPT_HITS_PER_MEETING as i64)
             .bind(match_expr)

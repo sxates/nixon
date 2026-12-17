@@ -303,16 +303,18 @@ pub async fn seed_topics_and_todos(
 ) -> Result<()> {
     let mut tx = pool.begin().await?;
     for t in TOPIC_TABLES {
-        sqlx::query(&format!("DELETE FROM {t}"))
+        // sql-safe: table names from hard-coded const lists
+        sqlx::query(sqlx::AssertSqlSafe(format!("DELETE FROM {t}")))
             .execute(&mut *tx)
             .await
             .with_context(|| format!("wipe {t}"))?;
     }
     // `seed::wipe` predates the 0088 side tables: drop what no longer has an item.
     for t in ["action_item_sources", "action_item_people"] {
-        sqlx::query(&format!(
+        // sql-safe: table names from hard-coded const lists
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "DELETE FROM {t} WHERE action_item_id NOT IN (SELECT id FROM action_items)"
-        ))
+        )))
         .execute(&mut *tx)
         .await
         .with_context(|| format!("prune {t}"))?;

@@ -12,7 +12,8 @@ use sqlx::SqlitePool;
 const NOW: &str = "2026-01-01T00:00:00Z";
 
 async fn count(pool: &SqlitePool, sql: &str, bind: &str) -> i64 {
-    sqlx::query_scalar(sql)
+    // sql-safe: test helper; callers pass literals or hard-coded table names
+    sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
         .bind(bind)
         .fetch_one(pool)
         .await

@@ -27,6 +27,7 @@ redesign has been through real use. Git tags are plain `vX.Y.Z`.
 
 - Dependencies: `cargo update` and in-range `pnpm update` (Tauri 2.13 and plugins, rustls, serde_json, tokio, tar, url, anyhow and more); `rmcp`/`rmcp-macros` 3.8 → 3.15, now both pinned in `Cargo.toml` (as is `llama-cpp-sys-2` with `llama-cpp-2`) so `cargo update` can't split them; `@tauri-apps/plugin-fs` 2.8 to match the Rust plugin; tray icons use Tauri's new `icon_templated` API; three test-only clippy lints.
 - Dependencies: `reqwest` 0.11 → 0.13 (with its `query`/`form` features), `oauth2` 4 → 5 with its built-in client off, so Google sign-in now goes through our reqwest (no redirects, same 15 s bound); this drops the old `rustls` 0.21 / `rustls-webpki` 0.101 / `h2` 0.3 / `hyper` 0.14 stack. `zip` 2 → 9 (backup import refuses an entry whose name isn't valid text), `ringbuf` 0.4 → 0.6.
+- Dependencies: `sqlx` 0.8 → 0.9 with `libsqlite3-sys` 0.30 → 0.40 (current bundled SQLite; RUSTSEC-2026-0459). sqlx 0.9 rejects runtime-built SQL unless it's marked audited: all 82 sites were traced, none splices in user data, and each carries `sqlx::AssertSqlSafe` with a `// sql-safe:` reason (backup's catalog-derived identifiers rely on quote-doubling, plus the table allow-list on import).
 - Monthly dependency report: `scripts/deps-check.py` (bundled native engines, Rust/npm versions, OSV and `pnpm audit` advisories) and `.github/workflows/deps-report.yml`, which files it as a "Dependency report YYYY-MM" issue on the 1st of each month.
 
 ## [0.18.3] - 2026-11-24

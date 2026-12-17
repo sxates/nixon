@@ -135,7 +135,8 @@ pub struct ActionItemsRepository;
 impl ActionItemsRepository {
     /// One item by id.
     pub async fn get(pool: &SqlitePool, id: &str) -> Result<Option<ActionItem>, SqlxError> {
-        sqlx::query_as::<_, ActionItem>(&format!("{SELECT_ITEM} WHERE id = ?"))
+        // sql-safe: const SELECT_ITEM only
+        sqlx::query_as::<_, ActionItem>(sqlx::AssertSqlSafe(format!("{SELECT_ITEM} WHERE id = ?")))
             .bind(id)
             .fetch_optional(pool)
             .await
@@ -147,9 +148,10 @@ impl ActionItemsRepository {
         pool: &SqlitePool,
         meeting_id: &str,
     ) -> Result<Vec<ActionItem>, SqlxError> {
-        sqlx::query_as::<_, ActionItem>(&format!(
+        // sql-safe: const SELECT_ITEM only
+        sqlx::query_as::<_, ActionItem>(sqlx::AssertSqlSafe(format!(
             "{SELECT_ITEM} WHERE meeting_id = ? ORDER BY created_at ASC, id ASC"
-        ))
+        )))
         .bind(meeting_id)
         .fetch_all(pool)
         .await
@@ -173,7 +175,8 @@ impl ActionItemsRepository {
             "{SELECT_ITEM} WHERE status = 'open' AND meeting_id IN ({placeholders}) \
              ORDER BY assignee_is_self DESC, created_at ASC, id ASC"
         );
-        let mut query = sqlx::query_as::<_, ActionItem>(&sql);
+        // sql-safe: only "?" placeholders built from a count
+        let mut query = sqlx::query_as::<_, ActionItem>(sqlx::AssertSqlSafe(sql.as_str()));
         for id in meeting_ids {
             query = query.bind(id);
         }
@@ -210,7 +213,8 @@ impl ActionItemsRepository {
             " ORDER BY (ai.meeting_id IS NULL) ASC, m.created_at DESC, ai.created_at ASC, ai.id ASC",
         );
 
-        let mut query = sqlx::query_as::<_, ActionItemWithMeeting>(&sql);
+        // sql-safe: only fixed fragments pushed conditionally; values are bound
+        let mut query = sqlx::query_as::<_, ActionItemWithMeeting>(sqlx::AssertSqlSafe(sql.as_str()));
         if let Some(status) = filters.status {
             query = query.bind(status.to_string());
         }
@@ -495,7 +499,8 @@ impl ActionItemsRepository {
                      SET status = ?, completed_at = ?, user_edited = 1, updated_at = ?
                      WHERE id IN ({placeholders})"
                 );
-                let mut query = sqlx::query(&sql).bind(status).bind(completed_at).bind(&now);
+                // sql-safe: only "?" placeholders built from a count
+                let mut query = sqlx::query(sqlx::AssertSqlSafe(sql.as_str())).bind(status).bind(completed_at).bind(&now);
                 for id in *ids {
                     query = query.bind(id);
                 }

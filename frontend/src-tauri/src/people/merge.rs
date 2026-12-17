@@ -171,7 +171,7 @@ mod tests {
         .unwrap();
     }
 
-    async fn count(pool: &SqlitePool, sql: &str, id: &str) -> i64 {
+    async fn count(pool: &SqlitePool, sql: &'static str, id: &str) -> i64 {
         sqlx::query_scalar::<_, i64>(sql)
             .bind(id)
             .fetch_one(pool)

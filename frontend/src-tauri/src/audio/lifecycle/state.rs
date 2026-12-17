@@ -82,7 +82,8 @@ fn row_select(filter: &str) -> String {
 }
 
 pub async fn load_row(pool: &SqlitePool, meeting_id: &str) -> Result<Option<AudioRow>> {
-    sqlx::query_as::<_, AudioRow>(&row_select("m.id = ?"))
+    // sql-safe: fixed alias literal + const SQL fragments; callers pass literals
+    sqlx::query_as::<_, AudioRow>(sqlx::AssertSqlSafe(row_select("m.id = ?")))
         .bind(meeting_id)
         .fetch_optional(pool)
         .await
@@ -92,10 +93,11 @@ pub async fn load_row(pool: &SqlitePool, meeting_id: &str) -> Result<Option<Audi
 /// Every meeting the sweep or the preview has to look at: it has a folder and its audio
 /// hasn't been purged yet.
 pub async fn list_rows(pool: &SqlitePool) -> Result<Vec<AudioRow>> {
-    sqlx::query_as::<_, AudioRow>(&row_select(
+    // sql-safe: fixed alias literal + const SQL fragments; callers pass literals
+    sqlx::query_as::<_, AudioRow>(sqlx::AssertSqlSafe(row_select(
         "m.folder_path IS NOT NULL AND (m.audio_state IS NULL OR m.audio_state <> 'purged') \
          ORDER BY m.created_at ASC",
-    ))
+    )))
     .fetch_all(pool)
     .await
     .map_err(|e| anyhow!("Could not list meetings for the audio sweep: {e}"))
@@ -499,7 +501,8 @@ async fn fail_if_pending(
          WHERE id = ? AND audio_state IS NULL AND NOT {}",
         lifecycle_awaiting_sql("meetings")
     );
-    let changed = sqlx::query(&sql)
+    // sql-safe: fixed alias literal + const SQL fragments; callers pass literals
+    let changed = sqlx::query(sqlx::AssertSqlSafe(sql.as_str()))
         .bind(meeting_id)
         .execute(&mut *tx)
         .await

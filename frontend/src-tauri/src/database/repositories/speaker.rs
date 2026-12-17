@@ -548,7 +548,8 @@ impl SpeakersRepository {
              WHERE meeting_id = ? AND speaker IN ({placeholders})
              ORDER BY audio_start_time IS NULL, audio_start_time, timestamp LIMIT 1"
         );
-        let mut query = sqlx::query_scalar(&sql).bind(meeting_id);
+        // sql-safe: only "?" placeholders built from a count
+        let mut query = sqlx::query_scalar(sqlx::AssertSqlSafe(sql.as_str())).bind(meeting_id);
         for key in speaker_keys {
             query = query.bind(key);
         }

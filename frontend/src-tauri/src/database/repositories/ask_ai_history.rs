@@ -82,9 +82,10 @@ impl AskAiHistoryRepository {
         limit: Option<u32>,
     ) -> Result<Vec<AskAiHistoryEntry>, SqlxError> {
         let limit = limit.unwrap_or(DEFAULT_LIST_LIMIT);
-        sqlx::query_as::<_, AskAiHistoryEntry>(&format!(
+        // sql-safe: const column list / SELECT only
+        sqlx::query_as::<_, AskAiHistoryEntry>(sqlx::AssertSqlSafe(format!(
             "{SELECT} ORDER BY created_at DESC, id DESC LIMIT ?"
-        ))
+        )))
         .bind(limit)
         .fetch_all(pool)
         .await
@@ -92,7 +93,8 @@ impl AskAiHistoryRepository {
 
     /// One entry by id (the read-only reload of a prior Q&A).
     pub async fn get(pool: &SqlitePool, id: &str) -> Result<Option<AskAiHistoryEntry>, SqlxError> {
-        sqlx::query_as::<_, AskAiHistoryEntry>(&format!("{SELECT} WHERE id = ?"))
+        // sql-safe: const column list / SELECT only
+        sqlx::query_as::<_, AskAiHistoryEntry>(sqlx::AssertSqlSafe(format!("{SELECT} WHERE id = ?")))
             .bind(id)
             .fetch_optional(pool)
             .await

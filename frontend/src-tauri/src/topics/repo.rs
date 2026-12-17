@@ -65,7 +65,8 @@ impl TopicsRepository {
 
     pub async fn get(pool: &SqlitePool, id: &str) -> Result<Option<Topic>> {
         Ok(
-            sqlx::query_as::<_, Topic>(&format!("{SELECT_TOPIC} WHERE id = ?"))
+            // sql-safe: const MATCHES_LINK / hard-coded table names
+            sqlx::query_as::<_, Topic>(sqlx::AssertSqlSafe(format!("{SELECT_TOPIC} WHERE id = ?")))
                 .bind(id)
                 .fetch_optional(pool)
                 .await?,
@@ -207,7 +208,8 @@ impl TopicsRepository {
         .execute(&mut *tx)
         .await?;
         for table in ["topic_entries", "topic_suggestions", "topic_links"] {
-            sqlx::query(&format!("DELETE FROM {table} WHERE topic_id = ?"))
+            // sql-safe: const MATCHES_LINK / hard-coded table names
+            sqlx::query(sqlx::AssertSqlSafe(format!("DELETE FROM {table} WHERE topic_id = ?")))
                 .bind(id)
                 .execute(&mut *tx)
                 .await?;

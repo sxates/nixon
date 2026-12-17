@@ -70,14 +70,16 @@ impl SavedQuestionsRepository {
 
     /// All saved questions, most-recently-created first.
     pub async fn list(pool: &SqlitePool) -> Result<Vec<SavedQuestion>, SqlxError> {
-        sqlx::query_as::<_, SavedQuestion>(&format!("{SELECT} ORDER BY created_at DESC, id DESC"))
+        // sql-safe: const column list / SELECT only
+        sqlx::query_as::<_, SavedQuestion>(sqlx::AssertSqlSafe(format!("{SELECT} ORDER BY created_at DESC, id DESC")))
             .fetch_all(pool)
             .await
     }
 
     /// One saved question by id.
     pub async fn get(pool: &SqlitePool, id: &str) -> Result<Option<SavedQuestion>, SqlxError> {
-        sqlx::query_as::<_, SavedQuestion>(&format!("{SELECT} WHERE id = ?"))
+        // sql-safe: const column list / SELECT only
+        sqlx::query_as::<_, SavedQuestion>(sqlx::AssertSqlSafe(format!("{SELECT} WHERE id = ?")))
             .bind(id)
             .fetch_optional(pool)
             .await

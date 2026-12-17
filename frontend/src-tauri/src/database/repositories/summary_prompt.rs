@@ -72,17 +72,19 @@ fn map_write_err(e: sqlx::Error, name: &str) -> anyhow::Error {
 
 impl SummaryPromptRepository {
     pub async fn list(pool: &SqlitePool) -> Result<Vec<SummaryPrompt>> {
-        Ok(sqlx::query_as(&format!(
+        // sql-safe: const column list / SELECT only
+        Ok(sqlx::query_as(sqlx::AssertSqlSafe(format!(
             "SELECT {COLS} FROM summary_prompts WHERE in_library = 1 \
              ORDER BY sort_order, created_at"
-        ))
+        )))
         .fetch_all(pool)
         .await?)
     }
 
     pub async fn get(pool: &SqlitePool, id: &str) -> Result<Option<SummaryPrompt>> {
         Ok(
-            sqlx::query_as(&format!("SELECT {COLS} FROM summary_prompts WHERE id = ?"))
+            // sql-safe: const column list / SELECT only
+            sqlx::query_as(sqlx::AssertSqlSafe(format!("SELECT {COLS} FROM summary_prompts WHERE id = ?")))
                 .bind(id)
                 .fetch_optional(pool)
                 .await?,
@@ -90,9 +92,10 @@ impl SummaryPromptRepository {
     }
 
     pub async fn get_default(pool: &SqlitePool) -> Result<Option<SummaryPrompt>> {
-        Ok(sqlx::query_as(&format!(
+        // sql-safe: const column list / SELECT only
+        Ok(sqlx::query_as(sqlx::AssertSqlSafe(format!(
             "SELECT {COLS} FROM summary_prompts WHERE is_default = 1 LIMIT 1"
-        ))
+        )))
         .fetch_optional(pool)
         .await?)
     }
@@ -215,10 +218,11 @@ impl SummaryPromptRepository {
         pool: &SqlitePool,
         series_key: &str,
     ) -> Result<Option<SummaryPrompt>> {
-        Ok(sqlx::query_as(&format!(
+        // sql-safe: const column list / SELECT only
+        Ok(sqlx::query_as(sqlx::AssertSqlSafe(format!(
             "SELECT {COLS} FROM summary_prompts WHERE id = \
              (SELECT prompt_id FROM series_summary_prompts WHERE series_key = ?)"
-        ))
+        )))
         .bind(series_key)
         .fetch_optional(pool)
         .await?)

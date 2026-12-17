@@ -84,7 +84,8 @@ async fn scrub_and_describe(conn: &mut SqliteConnection) -> Result<SnapshotInfo,
                 .fetch_optional(&mut *conn)
                 .await?;
         if exists.is_some() {
-            sqlx::query(&format!("DELETE FROM {}", quote(t))).execute(&mut *conn).await?;
+            // sql-safe: table is from the MACHINE_BOUND_TABLES const, quoted
+            sqlx::query(sqlx::AssertSqlSafe(format!("DELETE FROM {}", quote(t)))).execute(&mut *conn).await?;
         }
     }
     sqlx::query("VACUUM").execute(&mut *conn).await?;
@@ -95,7 +96,8 @@ async fn describe_and_rebuild(conn: &mut SqliteConnection) -> Result<SnapshotInf
     let fts = fts_tables(conn).await?;
     for t in &fts {
         let q = quote(t);
-        sqlx::query(&format!("INSERT INTO {q}({q}) VALUES('rebuild')"))
+        // sql-safe: FTS table name from our own sqlite_master, passed through quote()
+        sqlx::query(sqlx::AssertSqlSafe(format!("INSERT INTO {q}({q}) VALUES('rebuild')")))
             .execute(&mut *conn)
             .await?;
     }
@@ -105,16 +107,20 @@ async fn describe_and_rebuild(conn: &mut SqliteConnection) -> Result<SnapshotInf
             .await?;
     let count = |t: &'static str| format!("SELECT COUNT(*) FROM {t}");
     let counts = Counts {
-        meetings: sqlx::query_scalar(&count("meetings"))
+        // sql-safe: closure only takes &'static str table names
+        meetings: sqlx::query_scalar(sqlx::AssertSqlSafe(count("meetings")))
             .fetch_one(&mut *conn)
             .await?,
-        people: sqlx::query_scalar(&count("people"))
+        // sql-safe: closure only takes &'static str table names
+        people: sqlx::query_scalar(sqlx::AssertSqlSafe(count("people")))
             .fetch_one(&mut *conn)
             .await?,
-        topics: sqlx::query_scalar(&count("topics"))
+        // sql-safe: closure only takes &'static str table names
+        topics: sqlx::query_scalar(sqlx::AssertSqlSafe(count("topics")))
             .fetch_one(&mut *conn)
             .await?,
-        action_items: sqlx::query_scalar(&count("action_items"))
+        // sql-safe: closure only takes &'static str table names
+        action_items: sqlx::query_scalar(sqlx::AssertSqlSafe(count("action_items")))
             .fetch_one(&mut *conn)
             .await?,
     };
@@ -257,7 +263,8 @@ async fn hash_tables(conn: &mut SqliteConnection, h: &mut Sha256) -> Result<(), 
     for table in data_tables(conn).await? {
         let q = quote(&table);
         // pk columns in key order; rowid when the table has none (WITHOUT ROWID tables always do).
-        let info = sqlx::query(&format!("PRAGMA table_info({q})"))
+        // sql-safe: table name from our own sqlite_master, passed through quote()
+        let info = sqlx::query(sqlx::AssertSqlSafe(format!("PRAGMA table_info({q})")))
             .fetch_all(&mut *conn)
             .await?;
         let mut pk: Vec<(i64, String)> = info
@@ -279,7 +286,9 @@ async fn hash_tables(conn: &mut SqliteConnection, h: &mut Sha256) -> Result<(), 
         h.update(b"T");
         h.update((table.len() as u64).to_le_bytes());
         h.update(table.as_bytes());
-        let rows = sqlx::query(&format!("SELECT * FROM {q} ORDER BY {order}"))
+        // sql-safe: table name from our own sqlite_master and its pk columns from table_info,
+        // all passed through quote()
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!("SELECT * FROM {q} ORDER BY {order}")))
             .fetch_all(&mut *conn)
             .await?;
         for row in &rows {

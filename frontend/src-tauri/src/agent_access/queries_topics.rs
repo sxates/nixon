@@ -174,7 +174,8 @@ async fn assignee_names(pool: &SqlitePool, rows: &[TodoRow]) -> Result<Vec<(Stri
     }
     let ph = vec!["?"; ids.len()].join(", ");
     let sql = format!("SELECT id, display_name FROM people WHERE id IN ({ph})");
-    let mut q = sqlx::query_as::<_, (String, String)>(&sql);
+    // sql-safe: only "?" placeholders built from a count
+    let mut q = sqlx::query_as::<_, (String, String)>(sqlx::AssertSqlSafe(sql.as_str()));
     for id in ids {
         q = q.bind(id);
     }

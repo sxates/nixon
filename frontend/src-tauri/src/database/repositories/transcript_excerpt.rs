@@ -126,7 +126,8 @@ impl TranscriptsRepository {
              ORDER BY o.rn"
         );
 
-        let mut query = sqlx::query_as::<_, (i64, Option<String>, String)>(&sql).bind(meeting_id);
+        // sql-safe: only "?" placeholders built from a count
+        let mut query = sqlx::query_as::<_, (i64, Option<String>, String)>(sqlx::AssertSqlSafe(sql.as_str())).bind(meeting_id);
         for id in hit_ids {
             query = query.bind(id);
         }

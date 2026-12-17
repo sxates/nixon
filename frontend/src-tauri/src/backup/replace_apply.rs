@@ -184,12 +184,15 @@ async fn copy_tables(conn: &mut SqliteConnection) -> Result<(), BackupError> {
         }
         let cols = shared.iter().map(|c| quote(c)).collect::<Vec<_>>().join(", ");
         let t = quote(table);
-        sqlx::query(&format!("DELETE FROM main.{t}"))
+        // sql-safe: table is from the MACHINE_BOUND_TABLES const, quoted
+        sqlx::query(sqlx::AssertSqlSafe(format!("DELETE FROM main.{t}")))
             .execute(&mut *conn)
             .await?;
-        sqlx::query(&format!(
+        // sql-safe: table from MACHINE_BOUND_TABLES; columns from pragma_table_info, each
+        // passed through quote() (quote-doubling)
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "INSERT INTO main.{t} ({cols}) SELECT {cols} FROM cur.{t}"
-        ))
+        )))
         .execute(&mut *conn)
         .await?;
     }
