@@ -1,0 +1,62 @@
+# Monthly dependency report: runs scripts/deps-check.py and files the result as a GitHub
+# issue ("Dependency report YYYY-MM", label `dependencies`). Read-only against the code —
+# it never opens update PRs (Rust and npm Tauri packages have to move together, and the
+# bundled native engines aren't visible to Dependabot). Triage the issue, then do the
+# updates on a branch with the usual gates. Run it by hand from the Actions tab any time.
+name: "Dependency report"
+
+on:
+  schedule:
+    - cron: "0 16 1 * *" # 1st of every month, 16:00 UTC (8–9am Pacific)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          run_install: false # version comes from package.json `packageManager`
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: "pnpm"
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Install npm packages (no build scripts; only versions are read)
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Rust toolchain (from rust-toolchain.toml)
+        working-directory: .
+        run: rustup show active-toolchain
+      - name: Build the report
+        working-directory: .
+        run: python3 scripts/deps-check.py --out deps-report.md
+      - name: File it as an issue
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Dependency report $(date -u +%Y-%m)"
+          gh label create dependencies --color 0366d6 --description "Dependency updates" --force
+          # Issue bodies cap at 65,536 characters; the full report is also kept as an artifact.
+          head -c 60000 deps-report.md > body.md
+          [ "$(wc -c < deps-report.md)" -gt 60000 ] && printf '\n\n_Truncated: see the run artifact for the full report._\n' >> body.md
+          existing=$(gh issue list --label dependencies --state open --search "in:title \"$title\"" --json number -q '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue edit "$existing" --body-file body.md
+          else
+            gh issue create --title "$title" --label dependencies --body-file body.md
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deps-report
+          path: deps-report.md

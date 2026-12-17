@@ -19,7 +19,14 @@ redesign has been through real use. Git tags are plain `vX.Y.Z`.
 
 ## [Unreleased]
 
-_(nothing yet)_
+### Changed
+
+- Updated the third-party libraries Nixon is built on, picking up their security and stability fixes.
+
+### Internal
+
+- Dependencies: `cargo update` and in-range `pnpm update` (Tauri 2.13 and plugins, rustls, serde_json, tokio, tar, url, anyhow and more); `rmcp`/`rmcp-macros` 3.8 → 3.15, now both pinned in `Cargo.toml` (as is `llama-cpp-sys-2` with `llama-cpp-2`) so `cargo update` can't split them; `@tauri-apps/plugin-fs` 2.8 to match the Rust plugin; tray icons use Tauri's new `icon_templated` API; three test-only clippy lints.
+- Monthly dependency report: `scripts/deps-check.py` (bundled native engines, Rust/npm versions, OSV and `pnpm audit` advisories) and `.github/workflows/deps-report.yml`, which files it as a "Dependency report YYYY-MM" issue on the 1st of each month.
 
 ## [0.18.3] - 2026-11-24
 
