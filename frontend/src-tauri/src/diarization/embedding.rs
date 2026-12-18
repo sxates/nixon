@@ -58,6 +58,16 @@ pub fn l2_normalize(v: &[f32]) -> Vec<f32> {
     v.iter().map(|x| x / norm).collect()
 }
 
+/// specs/0093: sherpa-onnx 1.12.9 returned all-NaN NeMo embeddings for some audio
+/// (fixed upstream, #2844), and NaN survives [`l2_normalize`] and never matches. Treat a
+/// non-finite vector as a failed extraction so it is skipped, never stored.
+fn finite_or_err(v: Vec<f32>) -> Result<Vec<f32>> {
+    if v.is_empty() || !v.iter().all(|x| x.is_finite()) {
+        return Err(anyhow!("speaker embedding is empty or not finite"));
+    }
+    Ok(v)
+}
+
 /// Cosine similarity of two equal-length vectors, in `[-1.0, 1.0]`.
 ///
 /// Returns `0.0` (orthogonal / "no information") for a length mismatch or a
@@ -219,9 +229,11 @@ impl ClusterEmbedder {
         if !self.extractor.is_ready(&stream) {
             return Err(anyhow!("embedding extractor is not ready"));
         }
-        self.extractor
+        let v = self
+            .extractor
             .compute(&stream)
-            .ok_or_else(|| anyhow!("failed to compute speaker embedding"))
+            .ok_or_else(|| anyhow!("failed to compute speaker embedding"))?;
+        finite_or_err(v)
     }
 
     /// Compute one L2-normalized embedding per *remote* cluster (`spk_N`) present in
@@ -312,6 +324,14 @@ mod tests {
         let n = l2_normalize(&v);
         assert_eq!(n, v);
         assert!(n.iter().all(|x| !x.is_nan()));
+    }
+
+    #[test]
+    fn non_finite_embeddings_are_rejected() {
+        assert!(finite_or_err(vec![0.1, f32::NAN]).is_err());
+        assert!(finite_or_err(vec![f32::INFINITY]).is_err());
+        assert!(finite_or_err(Vec::new()).is_err());
+        assert_eq!(finite_or_err(vec![0.1, -0.2]).unwrap(), vec![0.1, -0.2]);
     }
 
     #[test]

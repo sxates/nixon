@@ -667,8 +667,11 @@ fn raw_diarization_cached(sample: &EvalSample, model_dir: &Path) -> TurnsEmb {
     let codec_tag = codec_under_test()
         .map(|c| format!("{}.", c.tag()))
         .unwrap_or_default();
+    // specs/0093: results depend on the engine version too. Caches written before the
+    // tag existed (no `sherpa-` part) came from sherpa-onnx 1.12.9.
+    let engine_tag = format!("sherpa-{}.", sherpa_onnx::version());
     let cache = sample.cache_dir.join(format!(
-        "raw-diar.{model_tag}{codec_tag}th{threshold}.v1.json"
+        "raw-diar.{model_tag}{codec_tag}{engine_tag}th{threshold}.v1.json"
     ));
     if let Ok(bytes) = std::fs::read(&cache) {
         if let Ok(raw) = serde_json::from_slice::<RawDiarization>(&bytes) {

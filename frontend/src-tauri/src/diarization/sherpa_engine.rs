@@ -187,9 +187,7 @@ impl ThreadedDiarize {
 
 /// specs/0084 W1: `None` (sherpa's internal failure) is an error whose text avoids
 /// `NO_SEGMENTS_MARKER`, so a broken engine never reads as "no speech".
-fn collect_segments(
-    sorted: Option<Vec<OfflineSpeakerDiarizationSegment>>,
-) -> Result<Vec<Segment>> {
+fn collect_segments(sorted: Option<Vec<OfflineSpeakerDiarizationSegment>>) -> Result<Vec<Segment>> {
     let Some(sorted) = sorted else {
         return Err(anyhow!(
             "The speaker identification engine returned no result (internal failure)"
