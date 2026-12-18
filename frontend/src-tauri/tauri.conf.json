@@ -101,7 +101,7 @@
             "hardenedRuntime": true,
             "frameworks": [
                 "frameworks/libsherpa-onnx-c-api.dylib",
-                "frameworks/libonnxruntime.1.17.1.dylib"
+                "frameworks/libonnxruntime.dylib"
             ]
         }
     },

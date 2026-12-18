@@ -80,8 +80,8 @@ const MAX_EMBED_THREADS: usize = 8;
 /// Number of ONNX intra-op threads for the **diarizer** (pyannote segmentation +
 /// CAM++ embedding over the whole recording).
 ///
-/// sherpa-rs pins this to 1 with no override, which is why long meetings took
-/// 15-45 minutes; `crate::diarization::sherpa_sys` bypasses it (specs/0053 W2).
+/// sherpa-rs pinned this to 1 with no override, which is why long meetings took
+/// 15-45 minutes (specs/0053 W2); the official crate exposes it (specs/0093).
 /// Same bounds and same `NIXON_DIARIZATION_THREADS` seam as
 /// [`embedding_threads`] — the cap stays because ONNX intra-op scaling flattens
 /// out on models this small, and the pass must not starve the rest of the app.

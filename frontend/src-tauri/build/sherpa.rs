@@ -2,10 +2,11 @@
 // sherpa-onnx dylib bundling (speaker diarization — specs/0010, ADR-0005)
 // ============================================================================
 //
-// `sherpa-rs-sys` (with `download-binaries`) fetches a prebuilt sherpa-onnx and
-// copies its dylibs into `target/<profile>/` (and `deps/`, `examples/`). The main
-// app links `@rpath/libsherpa-onnx-c-api.dylib`, and that lib in turn loads
-// `@rpath/libonnxruntime.1.17.1.dylib` via its own `@loader_path` rpath. At dev
+// `sherpa-onnx-sys` (feature `shared`, specs/0093) fetches the prebuilt sherpa-onnx
+// shared libs and copies them into `target/<profile>/`. The main app links
+// `@rpath/libsherpa-onnx-c-api.dylib`, and that lib in turn loads
+// `@rpath/libonnxruntime.dylib`. (The prebuilt also ships
+// `libsherpa-onnx-cxx-api.dylib`; nothing we link uses it, so it isn't bundled.) At dev
 // time `cargo run` resolves these through the `target/<profile>/deps` rpath, but a
 // BUNDLED `.app` has no such rpath, so launch fails with:
 //   dyld: Library not loaded: @rpath/libsherpa-onnx-c-api.dylib
@@ -21,13 +22,13 @@
 // macOS-only; a no-op elsewhere (diarization is macOS-only like the audio stack).
 
 #[cfg(target_os = "macos")]
-const SHERPA_DYLIBS: &[&str] = &["libsherpa-onnx-c-api.dylib", "libonnxruntime.1.17.1.dylib"];
+const SHERPA_DYLIBS: &[&str] = &["libsherpa-onnx-c-api.dylib", "libonnxruntime.dylib"];
 
 /// Copy sherpa's runtime dylibs into `frontend/src-tauri/frameworks/` (declared in
 /// tauri.conf.json) and add the bundle rpaths. Call from `build.rs` AFTER the deps
 /// have been built/fetched is not possible (build scripts run before link), so we
 /// copy from the well-known `target/<profile>/` location populated by
-/// `sherpa-rs-sys`'s own build script, which runs before ours in the same build.
+/// `sherpa-onnx-sys`'s own build script, which runs before ours in the same build.
 #[cfg(target_os = "macos")]
 pub fn bundle_sherpa_dylibs() {
     use std::path::PathBuf;
@@ -44,7 +45,7 @@ pub fn bundle_sherpa_dylibs() {
         return;
     }
 
-    // Locate the dylibs that sherpa-rs-sys copied into target/<profile>/.
+    // Locate the dylibs that sherpa-onnx-sys copied into target/<profile>/.
     let Some(target_profile_dir) = sherpa_dylib_source_dir() else {
         println!(
             "cargo:warning=⚠️  diarization: could not locate target/<profile> dir to copy \
@@ -83,7 +84,7 @@ pub fn bundle_sherpa_dylibs() {
     }
 }
 
-/// The `target/<profile>/` directory where `sherpa-rs-sys` deposits its dylibs.
+/// The `target/<profile>/` directory where `sherpa-onnx-sys` deposits its dylibs.
 /// Derived from `OUT_DIR` (`.../target/<profile>/build/<pkg>-<hash>/out`).
 #[cfg(target_os = "macos")]
 fn sherpa_dylib_source_dir() -> Option<std::path::PathBuf> {

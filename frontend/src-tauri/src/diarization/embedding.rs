@@ -1,21 +1,21 @@
 //! Per-cluster speaker embeddings + the pure vector math the live stable-id
 //! registry and (later) cross-meeting identity matching are built on. (specs/0011)
 //!
-//! ## Embedding-extraction spike outcome (sherpa-rs 0.6.8)
+//! ## Embedding-extraction spike outcome (sherpa-rs 0.6.8; still true on sherpa-onnx 2.0.4)
 //!
-//! The OPEN QUESTION in `specs/0011` was: does `sherpa_rs::diarize::Diarize`
+//! The OPEN QUESTION in `specs/0011` was: does the sherpa diarizer
 //! expose the per-cluster centroid embeddings its clustering already computed?
 //!
-//! **It does not.** `Diarize::compute()` returns only
-//! `Segment { start, end, speaker: i32 }` (see `sherpa-rs-0.6.8/src/diarize.rs`),
+//! **It does not.** The diarizer returns only
+//! `Segment { start, end, speaker: i32 }`,
 //! and the underlying C handle (`SherpaOnnxOfflineSpeakerDiarization`) offers no
 //! "get cluster centroid / embedding" entry point. The centroids live entirely
 //! inside the C++ fast-clustering pass and are dropped.
 //!
 //! So we take the **sanctioned re-embed fallback**: re-run the *already-downloaded*
 //! embedding ONNX (`nemo_en_titanet_large.onnx`, specs/0043 W2.2) over each
-//! cluster's pooled representative speech via `sherpa_rs::speaker_id::
-//! EmbeddingExtractor` (a public API loading the very same model), then mean-pool
+//! cluster's pooled representative speech via `sherpa_onnx::
+//! SpeakerEmbeddingExtractor` (a public API loading the very same model), then mean-pool
 //! and L2-normalize. This is fully in our control and reuses the model the
 //! diarizer already requires — no new model, no new download. See
 //! [`ClusterEmbedder`].
@@ -149,17 +149,16 @@ pub(crate) const MAX_POOL_SECONDS: f32 = 8.0;
 /// audio yields a noisy, untrustworthy vector (better no embedding than a bad one).
 const MIN_POOL_SECONDS: f32 = 0.5;
 
-/// Wraps the loaded embedding ONNX (via `sherpa_rs::speaker_id::EmbeddingExtractor`)
+/// Wraps the loaded embedding ONNX (via `sherpa_onnx::SpeakerEmbeddingExtractor`)
 /// to compute one representative L2-normalized embedding per diarization cluster by
 /// pooling that cluster's speech out of the same 16 kHz mono buffer the diarizer
 /// ran on. Runs on the preferred provider (CoreML on macOS) with a CPU fallback
 /// and multiple intra-op threads (see [`crate::diarization::accel`]).
 ///
-/// `!Sync` underneath (`compute_speaker_embedding(&mut self, …)`), so callers that
-/// need shared access guard it; `live.rs` owns it on its blocking pass thread, so
-/// no extra locking is needed there.
+/// Methods take `&mut self`, so callers that need shared access guard it; `live.rs`
+/// owns it on its blocking pass thread, so no extra locking is needed there.
 pub struct ClusterEmbedder {
-    extractor: sherpa_rs::speaker_id::EmbeddingExtractor,
+    extractor: sherpa_onnx::SpeakerEmbeddingExtractor,
 }
 
 impl ClusterEmbedder {
@@ -179,20 +178,26 @@ impl ClusterEmbedder {
     /// [`Self::new`], optionally in safe mode: one thread, CPU only (specs/0084 W1).
     pub fn new_for(embedding_model: &std::path::Path, safe: bool) -> Result<Self> {
         let model = embedding_model.to_string_lossy().into_owned();
-        let num_threads = Some(crate::diarization::accel::embedding_threads_for(safe));
+        if !embedding_model.exists() {
+            return Err(anyhow!(
+                "embedding model not found: {}",
+                embedding_model.display()
+            ));
+        }
+        let num_threads = crate::diarization::accel::embedding_threads_for(safe) as i32;
         let extractor = crate::diarization::accel::build_with_provider_fallback_for(
             "embedding extractor",
             safe,
             |provider| {
-                sherpa_rs::speaker_id::EmbeddingExtractor::new(
-                    sherpa_rs::speaker_id::ExtractorConfig {
-                        model: model.clone(),
+                sherpa_onnx::SpeakerEmbeddingExtractor::create(
+                    &sherpa_onnx::SpeakerEmbeddingExtractorConfig {
+                        model: Some(model.clone()),
                         provider: Some(provider.to_string()),
                         num_threads,
                         debug: false,
                     },
                 )
-                .map_err(|e| anyhow!("failed to init embedding extractor: {e}"))
+                .ok_or_else(|| anyhow!("failed to init embedding extractor"))
             },
         )?;
         Ok(Self { extractor })
@@ -200,7 +205,23 @@ impl ClusterEmbedder {
 
     /// Dimension of the vectors this extractor produces.
     pub fn dim(&self) -> usize {
-        self.extractor.embedding_size
+        self.extractor.dim().max(0) as usize
+    }
+
+    /// One raw (not normalized) embedding over `samples` (16 kHz mono).
+    fn embed(&mut self, samples: &[f32]) -> Result<Vec<f32>> {
+        let stream = self
+            .extractor
+            .create_stream()
+            .ok_or_else(|| anyhow!("failed to create an embedding stream"))?;
+        stream.accept_waveform(EMBEDDING_SAMPLE_RATE as i32, samples);
+        stream.input_finished();
+        if !self.extractor.is_ready(&stream) {
+            return Err(anyhow!("embedding extractor is not ready"));
+        }
+        self.extractor
+            .compute(&stream)
+            .ok_or_else(|| anyhow!("failed to compute speaker embedding"))
     }
 
     /// Compute one L2-normalized embedding per *remote* cluster (`spk_N`) present in
@@ -256,10 +277,7 @@ impl ClusterEmbedder {
                 );
                 continue;
             }
-            match self
-                .extractor
-                .compute_speaker_embedding(samples, EMBEDDING_SAMPLE_RATE)
-            {
+            match self.embed(&samples) {
                 Ok(v) => {
                     out.insert(key, l2_normalize(&v));
                 }

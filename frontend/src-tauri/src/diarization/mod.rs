@@ -8,7 +8,7 @@
 //! - [`Diarizer`] is the engine-agnostic trait so the sherpa-onnx backend can be
 //!   swapped for `speakrs` later (P3) without touching callers.
 //! - [`sherpa::SherpaDiarizer`] is the P1 implementation over
-//!   `sherpa_rs::diarize` (pyannote segmentation → speaker embedding →
+//!   the official `sherpa_onnx` crate (pyannote segmentation → speaker embedding →
 //!   clustering), CPU/offline.
 //! - [`models`] downloads + caches the two ONNX models on demand under
 //!   `app_data_dir()/models/diarization/`, mirroring the Parakeet/Whisper pattern.
@@ -46,7 +46,7 @@ pub mod seed; // specs/0050: audio-derived speaker-count estimator
 pub mod segments;
 pub mod settings;
 pub mod sherpa;
-pub(crate) mod sherpa_sys;
+pub(crate) mod sherpa_engine;
 pub mod speaker_maintenance;
 pub mod split;
 pub mod channel_split; // specs/0055 Stage 2: cut stored rows at owner<->remote handoffs

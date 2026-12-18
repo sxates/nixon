@@ -108,22 +108,17 @@ silero_rs = { git = "https://github.com/emotechlab/silero-rs", rev = "26a6460", 
 ort = { version = "2.0.0-rc.10" }  # ONNX Runtime for Parakeet models
 thiserror = "2.0.16"                # Error handling for Parakeet
 
-# Speaker diarization (specs/0010, ADR-0005): sherpa-onnx offline diarization
-# (pyannote segmentation + speaker embedding + clustering). Offline diarization is
-# always compiled in (no feature flag). We drop the `tts` default but MUST keep
-# `download-binaries` — that feature is how sherpa-rs-sys fetches the prebuilt
-# `libonnxruntime.1.17.1.dylib` + `libsherpa-onnx-c-api.dylib` at build time
-# (without it the sys crate tries to build sherpa-onnx from source via cmake).
-# Those dylibs are then bundled into the .app via build.rs (mirroring the
-# ffmpeg/llama-helper sidecar handling). `ort` statically links a different ORT
-# (1.22), so the two runtimes coexist without symbol clash (ADR-0005).
-sherpa-rs = { version = "0.6.8", default-features = false, features = ["download-binaries"] }
-# specs/0053 W2: sherpa-rs hardcodes num_threads: 1 on BOTH the diarizer's ONNX
-# models with no DiarizeConfig override, pinning long meetings to one core. We
-# bind the sys crate directly for diarizer construction only (see
-# src/diarization/sherpa_sys.rs). Same version cargo already resolves
-# transitively, so this unifies to one copy — no extra native download.
-sherpa-rs-sys = { version = "0.6.8", default-features = false, features = ["download-binaries"] }
+# Speaker diarization (specs/0010, ADR-0005; specs/0093): the official sherpa-onnx
+# crate (k2-fsa, Apache-2.0) — pyannote segmentation + speaker embedding +
+# clustering, plus the standalone embedding extractor. Always compiled in.
+# `shared`, not the default `static`: the static archive bundles its own
+# libonnxruntime.a, and `ort` (Parakeet) already statically links ORT 1.22, so a
+# static sherpa would put two ORTs' symbols in one binary. Shared keeps sherpa's
+# ORT in its own dylib (two-level namespace), as before. The sys build script
+# downloads the prebuilt osx-arm64 shared libs and copies them to
+# target/<profile>/; build.rs bundles them into the .app. The sys crate is pinned
+# with it (`=`) because the two must move together.
+sherpa-onnx = { version = "=2.0.4", default-features = false, features = ["shared"] }
 # Extracting the sherpa segmentation model tarball (.tar.bz2) at runtime.
 tar = "0.4"
 bzip2 = "0.5"

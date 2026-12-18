@@ -14,7 +14,7 @@
     <true/>
     <!-- Load the bundled sherpa-onnx diarization dylibs under the hardened
          runtime (specs/0010, ADR-0005). Without this, library validation
-         rejects @rpath/libsherpa-onnx-c-api.dylib + libonnxruntime.1.17.1.dylib
+         rejects @rpath/libsherpa-onnx-c-api.dylib + libonnxruntime.dylib
          (adhoc-signed, no Team ID) with a "different Team IDs" dyld error. The
          dylibs are bundled by us and shipped inside the .app, so disabling
          library validation here is safe and is the standard approach for

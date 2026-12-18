@@ -91,13 +91,16 @@ def manifest_dirs():
 
 def native_engines(pkgs):
     rows = []
-    sherpa = pkgs.get("sherpa-rs-sys")
+    sherpa = pkgs.get("sherpa-onnx-sys")
     if sherpa:
-        dist = json.loads((sherpa[1] / "dist.json").read_text())
-        rows.append(("sherpa-onnx (speaker labels)", dist["tag"], gh_latest("k2-fsa/sherpa-onnx"),
-                     f"via sherpa-rs-sys {sherpa[0]}"))
-    ort = sorted(ROOT.glob("target/*/libonnxruntime.*.dylib"))
-    ort_v = re.search(r"libonnxruntime\.(\d+\.\d+\.\d+)\.dylib", ort[-1].name).group(1) if ort else "? (build once to detect)"
+        # The official crate's version is the sherpa-onnx release it downloads.
+        rows.append(("sherpa-onnx (speaker labels)", f"v{sherpa[0]}", gh_latest("k2-fsa/sherpa-onnx"),
+                     f"via sherpa-onnx-sys {sherpa[0]} (shared prebuilt)"))
+    # sherpa-onnx 2.x ships an unversioned libonnxruntime.dylib; its version string
+    # is embedded as a NUL-terminated literal.
+    ort = sorted(ROOT.glob("target/*/libonnxruntime*.dylib"))
+    found = sorted(set(re.findall(rb"\x00(1\.\d{2}\.\d+)\x00", ort[-1].read_bytes()))) if ort else []
+    ort_v = found[-1].decode() if found else "? (build once to detect)"
     rows.append(("ONNX Runtime", ort_v, gh_latest("microsoft/onnxruntime"),
                  "ships inside the sherpa-onnx prebuilt"))
     w = pkgs.get("whisper-rs-sys")

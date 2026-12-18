@@ -14,7 +14,7 @@ use std::sync::Mutex;
 
 // specs/0053 W2: sherpa-rs pins the diarizer's ONNX models to one thread; our
 // own binding makes num_threads settable. Everything else here is unchanged.
-use crate::diarization::sherpa_sys::{ThreadedDiarize, ThreadedDiarizeConfig};
+use crate::diarization::sherpa_engine::{ThreadedDiarize, ThreadedDiarizeConfig};
 
 use crate::diarization::{speaker_key_for_cluster, Diarizer, SpeakerTurn};
 
@@ -250,10 +250,10 @@ pub const CONSOLIDATE_SNOWBALL_MARGIN: f32 = 0.05;
 
 /// Offline, CPU, sherpa-onnx diarizer.
 ///
-/// `ThreadedDiarize` holds a raw C handle and `compute(&mut self, …)` needs
+/// `ThreadedDiarize::compute(&mut self, …)` needs
 /// exclusive access, so we guard it behind a `Mutex` to satisfy the
 /// `Diarizer: Sync` bound and to serialize inference (each call itself now
-/// runs the ONNX models across multiple threads — see `sherpa_sys`).
+/// runs the ONNX models across multiple threads — see `sherpa_engine`).
 pub struct SherpaDiarizer {
     inner: Mutex<ThreadedDiarize>,
     segmentation_path: PathBuf,
@@ -466,27 +466,21 @@ impl SherpaDiarizer {
             return Ok(Vec::new());
         }
 
-        // `compute` takes ownership of the sample buffer.
-        let samples = samples_16k_mono.to_vec();
-
         // specs/0024 WS4.1 diagnostics: the "Identifying speakers" indicator reportedly still
         // sticks at 0%. The emit chain is wired correctly, so the suspect is sherpa's per-chunk
         // callback never advancing (a reported `total <= 0`, or the callback firing only at the
         // end). Count invocations + capture the reported total so a real run reveals the cause.
-        let cb_calls = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
-        let cb_last_total = std::sync::Arc::new(std::sync::atomic::AtomicI32::new(-1));
-        let cb_calls_cb = cb_calls.clone();
-        let cb_last_total_cb = cb_last_total.clone();
-
-        let progress_cb = on_progress.as_mut().map(|sink| {
-            // SAFETY: `compute` below blocks until sherpa is done and sherpa
-            // invokes the callback inline, so the stack-local sink outlives it.
-            unsafe {
-                crate::diarization::sherpa_sys::fraction_progress_callback(
-                    *sink,
-                    cb_calls_cb.clone(),
-                    cb_last_total_cb.clone(),
-                )
+        let mut cb_calls = 0usize;
+        let mut cb_last_total = -1i32;
+        let mut chunk_progress = on_progress.as_mut().map(|sink| {
+            let calls = &mut cb_calls;
+            let last_total = &mut cb_last_total;
+            move |processed: i32, total: i32| {
+                *calls += 1;
+                *last_total = total;
+                if total > 0 {
+                    (**sink)((processed as f32 / total as f32).clamp(0.0, 1.0));
+                }
             }
         });
 
@@ -495,7 +489,12 @@ impl SherpaDiarizer {
                 .inner
                 .lock()
                 .map_err(|_| anyhow!("sherpa diarizer mutex poisoned"))?;
-            match guard.compute(samples, progress_cb) {
+            match guard.compute(
+                samples_16k_mono,
+                chunk_progress
+                    .as_mut()
+                    .map(|cb| cb as &mut dyn FnMut(i32, i32)),
+            ) {
                 Ok(segments) => segments,
                 // Defensive: audio that passed the silence gate but still has no
                 // detectable speech makes sherpa's segmentation return its empty
@@ -518,11 +517,11 @@ impl SherpaDiarizer {
             }
         };
 
+        drop(chunk_progress);
         // WS4.1 diagnostics: if progress was requested but the callback never advanced, the
         // indicator would sit at 0% for the whole run. Surface exactly why on a real run.
         if on_progress.is_some() {
-            let calls = cb_calls.load(std::sync::atomic::Ordering::Relaxed);
-            let last_total = cb_last_total.load(std::sync::atomic::Ordering::Relaxed);
+            let (calls, last_total) = (cb_calls, cb_last_total);
             if calls == 0 {
                 log::warn!(
                     "diarization progress: sherpa never invoked the chunk callback (0 calls) — \
