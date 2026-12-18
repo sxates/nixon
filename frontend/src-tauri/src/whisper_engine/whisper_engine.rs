@@ -271,8 +271,11 @@ impl WhisperEngine {
 
         match model_info.status {
             ModelStatus::Available => {
-                // FIX 5: Check if this model is already loaded
-                if let Some(current_model) = self.current_model.read().await.as_ref() {
+                // FIX 5: Check if this model is already loaded. Clone the name out: holding
+                // the read guard across `unload_model()` (which takes the write lock)
+                // deadlocked every switch between two Whisper models.
+                let loaded = self.current_model.read().await.clone();
+                if let Some(current_model) = loaded.as_ref() {
                     if current_model == model_name {
                         log::info!("Model {} is already loaded, skipping reload", model_name);
                         return Ok(());
@@ -1277,3 +1280,7 @@ impl WhisperEngine {
         Ok(())
     }
 }
+
+#[cfg(test)]
+#[path = "whisper_engine_tests.rs"]
+mod tests;
