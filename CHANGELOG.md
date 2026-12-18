@@ -19,6 +19,10 @@ redesign has been through real use. Git tags are plain `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Fixed
+
+- Re-transcribing a meeting with a different Whisper model, or switching Whisper models while one was loaded, could hang forever. It now switches models straight away.
+
 ### Changed
 
 - Updated the third-party libraries Nixon is built on, picking up their security and stability fixes.
