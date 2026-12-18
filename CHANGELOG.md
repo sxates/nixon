@@ -19,6 +19,10 @@ redesign has been through real use. Git tags are plain `vX.Y.Z`.
 
 ## [Unreleased]
 
+_(nothing yet)_
+
+## [0.19.0] - 2026-12-18
+
 ### Fixed
 
 - Re-transcribing a meeting with a different Whisper model, or switching Whisper models while one was loaded, could hang forever. It now switches models straight away.
