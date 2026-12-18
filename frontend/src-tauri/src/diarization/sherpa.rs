@@ -517,7 +517,6 @@ impl SherpaDiarizer {
             }
         };
 
-        drop(chunk_progress);
         // WS4.1 diagnostics: if progress was requested but the callback never advanced, the
         // indicator would sit at 0% for the whole run. Surface exactly why on a real run.
         if on_progress.is_some() {
