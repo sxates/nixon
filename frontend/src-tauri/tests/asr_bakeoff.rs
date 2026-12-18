@@ -230,6 +230,18 @@ fn signed_interval((lo, hi): (f64, f64)) -> String {
     format!("[{:+.1}, {:+.1}]", lo * 100.0, hi * 100.0)
 }
 
+/// Peak RSS of the external command's process tree. Under ~50 MB usually means the
+/// engine runs in a system service (Apple's SpeechAnalyzer), which this can't see.
+fn format_rss(bytes: u64) -> String {
+    if bytes < 50_000_000 {
+        format!("{} MB (service)", bytes / 1_000_000)
+    } else if bytes < 1_000_000_000 {
+        format!("{} MB", bytes / 1_000_000)
+    } else {
+        format!("{:.1} GB", bytes as f64 / 1e9)
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 fn row(
     report: &mut String,
@@ -255,7 +267,7 @@ fn row(
     } else {
         "-".to_string()
     };
-    let mem = rss.map_or("-".to_string(), |b| format!("{:.1} GB", b as f64 / 1e9));
+    let mem = rss.map_or("-".to_string(), format_rss);
     let _ = writeln!(
         report,
         "| {label} | {} | {} | {diff} | {xrt} | {mem} |",
@@ -600,6 +612,13 @@ mod tests {
                 ("qwen".to_string(), "sherpa --a=b".to_string()),
             ]
         );
+    }
+
+    #[test]
+    fn rss_formatting_flags_out_of_process_engines() {
+        assert_eq!(format_rss(12_000_000), "12 MB (service)");
+        assert_eq!(format_rss(450_000_000), "450 MB");
+        assert_eq!(format_rss(1_900_000_000), "1.9 GB");
     }
 
     #[test]
