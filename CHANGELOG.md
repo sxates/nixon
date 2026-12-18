@@ -25,10 +25,12 @@ redesign has been through real use. Git tags are plain `vX.Y.Z`.
 
 ### Changed
 
+- Speaker labelling runs on a newer version of its engine. It is about 10% faster, and when you set the number of speakers yourself it now uses that number instead of sometimes ignoring it. Voices you've already named are still recognised; nothing needs re-enrolling.
 - Updated the third-party libraries Nixon is built on, picking up their security and stability fixes.
 
 ### Internal
 
+- Diarization moved from `sherpa-rs` 0.6.8 (sherpa-onnx 1.12.9, ORT 1.17.1) to the official `sherpa-onnx` 2.0.4 crate, shared-linked (ORT 1.28.2 in `libonnxruntime.dylib`); the wrapper is now safe Rust (`diarization/sherpa_engine.rs`). Zoom-samples DER 8.07% → 7.86% (ad-hoc) / 7.44% (invite); voiceprint cosine ≥ 0.99999 old vs new; embeddings that come back NaN are now rejected instead of stored (specs/0093).
 - Dependencies: `cargo update` and in-range `pnpm update` (Tauri 2.13 and plugins, rustls, serde_json, tokio, tar, url, anyhow and more); `rmcp`/`rmcp-macros` 3.8 → 3.15, now both pinned in `Cargo.toml` (as is `llama-cpp-sys-2` with `llama-cpp-2`) so `cargo update` can't split them; `@tauri-apps/plugin-fs` 2.8 to match the Rust plugin; tray icons use Tauri's new `icon_templated` API; three test-only clippy lints.
 - Dependencies: `reqwest` 0.11 → 0.13 (with its `query`/`form` features), `oauth2` 4 → 5 with its built-in client off, so Google sign-in now goes through our reqwest (no redirects, same 15 s bound); this drops the old `rustls` 0.21 / `rustls-webpki` 0.101 / `h2` 0.3 / `hyper` 0.14 stack. `zip` 2 → 9 (backup import refuses an entry whose name isn't valid text), `ringbuf` 0.4 → 0.6.
 - Dependencies: `sqlx` 0.8 → 0.9 with `libsqlite3-sys` 0.30 → 0.40 (current bundled SQLite; RUSTSEC-2026-0459). sqlx 0.9 rejects runtime-built SQL unless it's marked audited: all 82 sites were traced, none splices in user data, and each carries `sqlx::AssertSqlSafe` with a `// sql-safe:` reason (backup's catalog-derived identifiers rely on quote-doubling, plus the table allow-list on import).
