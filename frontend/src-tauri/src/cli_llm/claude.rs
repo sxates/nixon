@@ -30,6 +30,14 @@ const STRUCTURED_OUTPUT_TOOL: &str = "StructuredOutput";
 /// A whole summary takes ~6-9 s; this is the spec's ceiling for one call.
 pub const TIMEOUT: Duration = Duration::from_secs(300);
 const SYSTEM_FILE: &str = "system.txt";
+/// A plain run answers in one turn. A `--json-schema` run answers through the
+/// `StructuredOutput` tool, and when Claude Code's schema check rejects that answer the model
+/// needs another turn to correct it; with one turn the run ends `error_max_turns` and the
+/// call fails intermittently. Measured on 2.1.348: a first answer that passes reports 2
+/// turns, a rejected answer plus its correction reports 3, so 4 leaves room for a second
+/// correction. The run's only tool is `StructuredOutput`, so extra turns can do nothing else.
+const PLAIN_MAX_TURNS: &str = "1";
+const SCHEMA_MAX_TURNS: &str = "4";
 
 /// One Claude Code call.
 pub struct Call<'a> {
@@ -93,9 +101,10 @@ pub async fn generate_with(call: Call<'_>) -> Result<String, CliError> {
     }
     if let Err(e) = &result {
         log::warn!(
-            "cli_llm: Claude Code call failed: {} (exit {})",
+            "cli_llm: Claude Code call failed: {} (exit {}, result subtype {})",
             e.log_label(),
-            out.exit_code()
+            out.exit_code(),
+            result_subtype(&out.stdout).as_deref().unwrap_or("none")
         );
         #[cfg(debug_assertions)]
         if *e == CliError::Unknown && !out.stderr.is_empty() {
@@ -130,7 +139,11 @@ pub fn args(json_schema: Option<&Value>) -> Vec<OsString> {
         "none",
         "--no-session-persistence",
         "--max-turns",
-        "1",
+        if json_schema.is_some() {
+            SCHEMA_MAX_TURNS
+        } else {
+            PLAIN_MAX_TURNS
+        },
         "--system-prompt-file",
         &system_file,
         "--input-format",
@@ -277,11 +290,26 @@ pub fn interpret(stdout: &[u8], exit_code: i32, schema: bool) -> Result<String, 
     if let Some(error) = classify_failure(&events) {
         return Err(error);
     }
+    // Every turn went on answers the schema check rejected: the model never produced a
+    // readable answer.
+    if result.and_then(subtype) == Some("error_max_turns") {
+        return Err(CliError::BadOutput);
+    }
     Err(match result {
         Some(_) => CliError::Unknown,
         None if exit_code != 0 => CliError::Crashed { code: exit_code },
         None => CliError::BadOutput,
     })
+}
+
+/// The last `result` event's `subtype` ("error_max_turns"): a fixed label, never content.
+fn result_subtype(stdout: &[u8]) -> Option<String> {
+    stdout
+        .split(|b| *b == b'\n')
+        .rev()
+        .filter_map(|line| serde_json::from_slice::<Value>(line).ok())
+        .find(|e| event_type(e) == Some("result"))
+        .and_then(|e| subtype(&e).map(str::to_string))
 }
 
 /// A successful `result`'s answer.

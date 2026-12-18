@@ -8,6 +8,8 @@ const LIMIT: &str =
     include_str!("../../tests/fixtures/cli/claude/usage-limit-stream.SYNTHETIC.ndjson");
 const API_RETRY_AUTH: &str =
     include_str!("../../tests/fixtures/cli/claude/api-retry-auth.SYNTHETIC.ndjson");
+const SCHEMA_MAX_TURNS: &str =
+    include_str!("../../tests/fixtures/cli/claude/schema-max-turns-stream.ndjson");
 
 /// The capture's `system/init` line (line 2 of every stream capture).
 fn init_line() -> &'static str {
@@ -178,6 +180,14 @@ fn rate_limit_without_plan_wording_is_transient() {
 }
 
 #[test]
+fn a_schema_run_that_runs_out_of_corrections_is_bad_output() {
+    // Real capture (2.1.348): the first StructuredOutput call broke the schema, Claude Code
+    // rejected it, and the run ended `error_max_turns` before a corrected answer. That is
+    // an unreadable answer, not an unknown failure.
+    assert_eq!(run(SCHEMA_MAX_TURNS, 1, true), Err(CliError::BadOutput));
+}
+
+#[test]
 fn classification_ignores_subtype() {
     // A successful answer with an alarming subtype is still the answer...
     let ok = json!({"type": "result", "subtype": "error_during_execution", "is_error": false, "result": "fine"});
@@ -296,7 +306,12 @@ fn argv_is_the_spec_order_and_the_schema_goes_last() {
     assert_eq!(args(None), want.map(OsString::from));
     let schema = json!({"type": "object", "required": ["a"]});
     let with = args(Some(&schema));
-    assert_eq!(&with[..want.len()], want.map(OsString::from));
+    // A schema run differs only in its turn budget, so Claude can correct an answer the
+    // schema check rejected.
+    let mut want_schema = want.map(OsString::from);
+    let turns = want.iter().position(|a| *a == "--max-turns").unwrap() + 1;
+    want_schema[turns] = OsString::from("4");
+    assert_eq!(&with[..want.len()], want_schema);
     assert_eq!(
         &with[want.len()..],
         [

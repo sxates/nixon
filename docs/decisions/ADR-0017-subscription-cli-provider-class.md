@@ -32,7 +32,11 @@ Every call, in `runner.rs` and `claude.rs`:
   --strict-mcp-config --mcp-config '{"mcpServers":{}}' --permission-mode dontAsk
   --permission-prompts none --no-session-persistence --max-turns 1 --system-prompt-file <file>
   --input-format stream-json --output-format stream-json --verbose --model sonnet`, plus
-  `--json-schema` for extraction. The model is pinned to `sonnet`, with no picker.
+  `--json-schema` for extraction. A `--json-schema` run gets `--max-turns 4` instead of 1
+  (2026-12-18): when Claude Code's schema check rejects the model's `StructuredOutput`
+  answer, the correction needs another turn, and with 1 the call failed intermittently as
+  `error_max_turns`. Its only tool is `StructuredOutput`, so the extra turns allow nothing
+  else. The model is pinned to `sonnet`, with no picker.
   Overlapping flags are kept on purpose as defence in depth.
 - **Clean environment.** `env_clear()`, then only `HOME`, `USER`, `LOGNAME`, `PATH` (keeps
   `/usr/bin`), `LANG`, `TERM=dumb`, `NO_COLOR` and `TMPDIR`. Nothing from Nixon's environment

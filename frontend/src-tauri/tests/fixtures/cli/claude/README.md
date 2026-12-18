@@ -26,6 +26,7 @@ Isolation flags used for every `-p` capture:
 | `auth-status-signed-in.json` | `claude auth status` (JSON is the default) | 0 |
 | `auth-status-signed-out.json` | `claude auth status`, empty `CLAUDE_CONFIG_DIR` | 1 |
 | `auth-status-signed-out-text.stdout` | `claude auth status --text`, signed out | 1 |
+| `schema-max-turns-stream.ndjson` | `claude` 2.1.348, `--json-schema` (topic-mention schema) with `--max-turns 1`, prompt told the model to break the schema on its first answer: the check rejects it and the run ends `error_max_turns` with no answer. Why schema runs now get `--max-turns 4` | 1 |
 | `usage-limit-stream.SYNTHETIC.ndjson` | **SYNTHETIC.** The not-signed-in capture with the documented usage-limit string swapped in; the `rate_limit_event` with `status: "rejected"` and `error: "rate_limit"` are guesses, not observed | n/a |
 | `usage-limit-text.SYNTHETIC.stdout` | **SYNTHETIC.** Documented text-mode string | n/a |
 | `api-retry-auth.SYNTHETIC.ndjson` | **SYNTHETIC.** One `system/api_retry` event built from the documented field table | n/a |

@@ -19,7 +19,13 @@ redesign has been through real use. Git tags are plain `vX.Y.Z`.
 
 ## [Unreleased]
 
-_(nothing yet)_
+### Fixed
+
+- With Claude Code as the summary model, updating Topics (and other steps that ask for a structured answer) sometimes failed with "Something went wrong running Claude Code". When Claude's first answer doesn't fit the expected format, it now gets a chance to correct it.
+
+### Internal
+
+- Claude Code `--json-schema` runs use `--max-turns 4` (was 1); a run that still ends `error_max_turns` is reported as an unreadable answer instead of an unknown failure, and failure logs now include the result subtype. New fixture `schema-max-turns-stream.ndjson` (ADR-0017).
 
 ## [0.19.0] - 2026-12-18
 
