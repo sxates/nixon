@@ -19,6 +19,10 @@ redesign has been through real use. Git tags are plain `vX.Y.Z`.
 
 ## [Unreleased]
 
+_(nothing yet)_
+
+## [0.19.1] - 2026-12-18
+
 ### Fixed
 
 - With Claude Code as the summary model, updating Topics (and other steps that ask for a structured answer) sometimes failed with "Something went wrong running Claude Code". When Claude's first answer doesn't fit the expected format, it now gets a chance to correct it.
