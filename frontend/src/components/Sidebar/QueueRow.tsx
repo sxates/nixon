@@ -62,6 +62,9 @@ export function QueueRow({ collapsed = false }: { collapsed?: boolean }) {
               <LampDot tone={view.lamp} label="Queue" decorative />
             </IconSlot>
             <span className="u-section-label text-engrave">Queue {view.count}</span>
+            {/* The space keeps the button's accessible name "Queue N <status>": flex drops it
+                visually, but without CSS (and in some engines' name computation) two adjacent
+                spans otherwise run together as "Queue 0Idle". */}{' '}
             {/* One line, always — a wrapping status line would shift the settings row below
                 it every time a stage name changed. `SIDEBAR_LABEL` is for the label; this
                 trailing status line keeps its own right inset, and a left gap so a long line
