@@ -21,7 +21,7 @@ redesign has been through real use. Git tags are plain `vX.Y.Z`.
 
 ### Changed
 
-- Updated more of the third-party libraries Nixon is built on, picking up their bug fixes.
+- Various improvements in performance and security.
 
 ### Internal
 
