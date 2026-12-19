@@ -35,7 +35,7 @@ export interface MeetingTitleFieldProps {
   onStartEditing: () => void;
   onCommit: () => void;
   onCancel: () => void;
-  inputRef?: RefObject<HTMLInputElement>;
+  inputRef?: RefObject<HTMLInputElement | null>;
   /** Accessible name of the input (a topic page passes "Topic name"). */
   ariaLabel?: string;
 }

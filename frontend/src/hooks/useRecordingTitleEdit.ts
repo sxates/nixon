@@ -11,7 +11,7 @@ export interface UseRecordingTitleEditReturn {
   isEditingTitle: boolean;
   titleDraft: string;
   setTitleDraft: (value: string) => void;
-  titleInputRef: React.RefObject<HTMLInputElement>;
+  titleInputRef: React.RefObject<HTMLInputElement | null>;
   startEditingTitle: () => void;
   commitTitleEdit: () => void;
   cancelTitleEdit: () => void;

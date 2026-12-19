@@ -76,7 +76,7 @@ export function barClass(state: TimelineVisualState): string | null {
  * All Meetings shows — so every view marks it once, the same way (owner feedback
  * 2026-09-23: List and Week showed both the reels and an older lamp label).
  */
-export function StateChip({ state }: { state: TimelineVisualState }): JSX.Element | null {
+export function StateChip({ state }: { state: TimelineVisualState }): React.JSX.Element | null {
   const chip = (cls: string, label: string) => (
     <span className={`u-section-label flex-shrink-0 ${cls}`}>{label}</span>
   );
