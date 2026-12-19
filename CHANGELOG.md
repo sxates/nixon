@@ -19,7 +19,13 @@ redesign has been through real use. Git tags are plain `vX.Y.Z`.
 
 ## [Unreleased]
 
-_(nothing yet)_
+### Changed
+
+- Updated more of the third-party libraries Nixon is built on, picking up their bug fixes.
+
+### Internal
+
+- Dependencies: `rmcp`/`rmcp-macros` 3.15 → 3.16 (still pinned together), `schemars` 1.2.3, `tauri-plugin-deep-link` 2.4.10 → 2.6.3 (Rust and npm, still pinned to the same version; the old "2.5 needs tauri 2.12" pin reason no longer applies on tauri 2.13), `tauri-plugin-single-instance` 2.3.7 → 2.5.5 (releases its lock in `cleanup_before_exit`, which `app.restart()` also runs), `zip` 9.10, Radix UI and `@tanstack/react-virtual` patch releases. Headless screenshots differ from main only by run-to-run noise.
 
 ## [0.19.1] - 2026-12-18
 
