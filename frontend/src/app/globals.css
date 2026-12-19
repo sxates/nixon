@@ -251,20 +251,22 @@
     --shadow-card: 0 1px 2px hsl(0 0% 0% / 0.3);
     --scrim: 0 0% 0% / 0.7;
   }
+}
 
-  /* specs/0061 W2: sonner's richColors ship cold web green/blue from node_modules; the
-     off-token gate cannot see them, so every toast variant is re-based on the lamps here. */
-  html [data-sonner-toaster][data-sonner-theme] {
-    --normal-bg: hsl(var(--card)); --normal-border: hsl(var(--border)); --normal-text: hsl(var(--foreground));
-    /* specs/0061 final review: the close button's hover state otherwise falls
-       back to sonner's own raw hsl(0,0%,12%)/hsl(0,0%,20%) from
-       node_modules/sonner/dist/styles.css — off-token in both themes. */
-    --normal-bg-hover: hsl(var(--muted)); --normal-border-hover: hsl(var(--border));
-    --success-bg: hsl(var(--card)); --success-border: hsl(var(--success) / 0.5); --success-text: hsl(var(--success));
-    --info-bg: hsl(var(--card)); --info-border: hsl(var(--brand) / 0.5); --info-text: hsl(var(--brand));
-    --warning-bg: hsl(var(--card)); --warning-border: hsl(var(--brand) / 0.6); --warning-text: hsl(var(--brand));
-    --error-bg: hsl(var(--card)); --error-border: hsl(var(--record) / 0.5); --error-text: hsl(var(--record));
-  }
+/* Outside @layer (specs/0095): sonner's stylesheet is unlayered, so inside a cascade layer this
+   re-theme lost to it whatever the specificity. */
+/* specs/0061 W2: sonner's richColors ship cold web green/blue from node_modules; the
+   off-token gate cannot see them, so every toast variant is re-based on the lamps here. */
+html [data-sonner-toaster][data-sonner-theme] {
+  --normal-bg: hsl(var(--card)); --normal-border: hsl(var(--border)); --normal-text: hsl(var(--foreground));
+  /* specs/0061 final review: the close button's hover state otherwise falls
+     back to sonner's own raw hsl(0,0%,12%)/hsl(0,0%,20%) from
+     node_modules/sonner/dist/styles.css — off-token in both themes. */
+  --normal-bg-hover: hsl(var(--muted)); --normal-border-hover: hsl(var(--border));
+  --success-bg: hsl(var(--card)); --success-border: hsl(var(--success) / 0.5); --success-text: hsl(var(--success));
+  --info-bg: hsl(var(--card)); --info-border: hsl(var(--brand) / 0.5); --info-text: hsl(var(--brand));
+  --warning-bg: hsl(var(--card)); --warning-border: hsl(var(--brand) / 0.6); --warning-text: hsl(var(--brand));
+  --error-bg: hsl(var(--card)); --error-border: hsl(var(--record) / 0.5); --error-text: hsl(var(--record));
 }
 
 @layer base {
@@ -413,21 +415,21 @@
    page instead of sitting in BlockNote's default white editor card (matches the
    mockup, and the "bare" notes treatment). Scoped to `.summary-doc` so other
    BlockNote editors (live notes panel, etc.) are unaffected. */
-/* BlockNote declares its `--bn-colors-*` variables ON `.bn-container` itself
-   (@blocknote/shadcn/style.css — the stylesheet this app actually imports, in
-   BlockNoteSummaryView.tsx / Editor.tsx; @blocknote/react ships the same tokens but isn't
-   the file loaded here), with `.bn-container[data-color-scheme=dark]` supplying
-   the dark values — and the editor gets that attribute from `theme={resolved}`. A
-   declaration on an ANCESTOR (`.summary-doc`) can therefore never win, so both overrides
-   target `.bn-container` directly: the light rule drops the white editor card, and the dark
-   rule replaces BlockNote's built-in dark-theme grey with the app's own foreground so the
-   summary reads as Deck's cream rather than a second, greyer text colour. */
-.summary-doc .bn-container {
-  --bn-colors-editor-background: transparent;
+/* BlockNote 0.58 declares `--bn-editor-background` / `--bn-editor-color` ON `.bn-root` itself
+   (@blocknote/shadcn/style.css, imported in BlockNoteSummaryView.tsx / Editor.tsx), resolving them
+   from its own palette, with `.bn-root[data-color-scheme=dark]` switching that palette — the editor
+   gets the attribute from `theme={resolved}`. (0.36 used `--bn-colors-editor-*` on `.bn-container`;
+   specs/0095.) A declaration on an ANCESTOR (`.summary-doc`) can never win, so both overrides target
+   `.bn-root` directly: the light rule drops the white editor card, and the dark rule replaces
+   BlockNote's dark-theme grey with the app's own foreground so the summary reads as Deck's cream
+   rather than a second, greyer text colour. tailwind4-regressions.test.tsx fails if a `--bn-*`
+   variable set here doesn't exist in the installed BlockNote. */
+.summary-doc .bn-root {
+  --bn-editor-background: transparent;
 }
-.dark .summary-doc .bn-container {
-  --bn-colors-editor-background: transparent;
-  --bn-colors-editor-text: hsl(var(--foreground));
+.dark .summary-doc .bn-root {
+  --bn-editor-background: transparent;
+  --bn-editor-color: hsl(var(--foreground));
 }
 .summary-doc .bn-container,
 .summary-doc .bn-editor,

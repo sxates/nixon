@@ -22,6 +22,13 @@ const nextConfig = {
     // EOF" + a blank screen. Disabling source maps in dev keeps modules un-eval-wrapped and the
     // chunk small enough for the webview to load.
     if (dev && !isServer) {
+      // Next 16 sets `config.devtool = false` itself and pushes its own EvalSourceMapDevToolPlugin
+      // (a fork of webpack's) before this hook runs, so the devtool pin below no longer keeps the
+      // inline base64 source maps out of dev chunks; drop the plugin (specs/0095 final review).
+      config.plugins = (config.plugins || []).filter(
+        (plugin) => plugin?.constructor?.name !== 'EvalSourceMapDevToolPlugin',
+      );
+
       // Next forcibly reverts `config.devtool` back to 'eval-source-map' in dev. That inlines a
       // base64 source map into every module's eval() wrapper, ballooning layout.js to ~6.4MB —
       // big enough that the macOS WKWebView (Tauri) truncates the response mid-eval -> blank

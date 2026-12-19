@@ -72,7 +72,7 @@ describe('BlockNote overrides and cascade layers (specs/0095)', () => {
   it.each([
     '.summary-doc [data-content-type="heading"][data-level="1"]',
     '.summary-doc .bn-editor,',
-    '.summary-doc .bn-container {',
+    '.summary-doc .bn-root {',
     '.summary-doc [data-content-type="heading"] .bn-inline-content',
   ])('keeps %s outside every @layer', (needle) => {
     const at = css.indexOf(needle);
