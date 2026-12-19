@@ -19,6 +19,10 @@ redesign has been through real use. Git tags are plain `vX.Y.Z`.
 
 ## [Unreleased]
 
+_(nothing yet)_
+
+## [0.19.3] - 2026-12-19
+
 ### Changed
 
 - Maintenance, security, and performance improvements.
