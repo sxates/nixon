@@ -21,7 +21,7 @@ redesign has been through real use. Git tags are plain `vX.Y.Z`.
 
 ### Changed
 
-- Various improvements in performance and security.
+- Maintenance, security, and performance improvements.
 
 ### Internal
 
