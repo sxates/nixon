@@ -13,7 +13,7 @@ import { Reels } from '@/components/Transport/Reels';
 
 export function RecordingBadge({ size = 14 }: { size?: number }) {
   return (
-    <span className="inline-flex flex-shrink-0 items-center gap-1.5">
+    <span className="inline-flex shrink-0 items-center gap-1.5">
       <Reels state="recording" size={size} />
       <span className="u-section-label text-record-ink">Recording</span>
     </span>

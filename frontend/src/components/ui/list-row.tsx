@@ -85,7 +85,7 @@ export function ListRow({
           aria-current={selected || undefined}
           className={cn(
             mainClass,
-            'rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            'rounded-md focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
           )}
         >
           {body}
@@ -104,7 +104,7 @@ export function ListRow({
           className={cn(
             'flex flex-none items-center pl-1 pr-2',
             menuReveal === 'hover' &&
-              'opacity-0 transition-opacity focus-within:opacity-100 group-hover/row:opacity-100 has-[[data-state=open]]:opacity-100',
+              'opacity-0 transition-opacity focus-within:opacity-100 group-hover/row:opacity-100 has-data-[state=open]:opacity-100',
           )}
         >
           {menu}
@@ -134,7 +134,7 @@ export function LinkRow({ title, meta, onClick, muted = false, hint, className }
       title={hint}
       className={cn(
         'group/link flex w-full items-baseline gap-2 rounded-md px-2 py-1.5 text-left transition-colors',
-        'focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
         className,
       )}
     >

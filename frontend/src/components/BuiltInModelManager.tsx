@@ -313,7 +313,7 @@ export function BuiltInModelManager({
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0 flex-1">
                   <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="min-w-0 break-words text-base font-semibold leading-snug text-foreground">{model.display_name || model.name}</span>
+                    <span className="min-w-0 wrap-break-word text-base font-semibold leading-snug text-foreground">{model.display_name || model.name}</span>
                     {isAvailable && (
                       <>
                         <span className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-success">

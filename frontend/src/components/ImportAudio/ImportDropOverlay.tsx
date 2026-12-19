@@ -10,7 +10,7 @@ export function ImportDropOverlay({ visible }: ImportDropOverlayProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-brand-wash backdrop-blur-sm
+      className="fixed inset-0 z-50 bg-brand-wash backdrop-blur-xs
                  flex items-center justify-center pointer-events-none
                  transition-opacity duration-200"
     >

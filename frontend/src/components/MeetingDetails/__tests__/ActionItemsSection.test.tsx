@@ -195,8 +195,9 @@ describe('ActionItemsSection (specs/0034)', () => {
       }),
     );
     expect(await screen.findByText('Book the room')).toBeInTheDocument();
-    // The draft clears only after the create succeeds.
-    expect(input).toHaveValue('');
+    // The draft clears only after the create succeeds: AddActionItemRow clears it once
+    // `onAdd` resolves, a tick after the new row renders, so wait for it.
+    await waitFor(() => expect(input).toHaveValue(''));
   });
 
   it('keeps the typed draft when the create fails', async () => {

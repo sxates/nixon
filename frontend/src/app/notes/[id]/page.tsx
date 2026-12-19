@@ -1,9 +1,10 @@
 import NotesRedirect from './NotesRedirect';
 
 interface PageProps {
-  params: {
+  // Next 15+: route params arrive as a Promise (specs/0095).
+  params: Promise<{
     id: string;
-  };
+  }>;
 }
 
 /**
@@ -24,8 +25,9 @@ export function generateStaticParams() {
  * The standalone notes view was retired in spec 0003 (pivot 2026-06-24): notes now live in the
  * meeting-details "My Notes" tab. This route redirects there so old links don't break.
  */
-const NotePage = ({ params }: PageProps) => {
-  return <NotesRedirect paramId={params.id} />;
+const NotePage = async ({ params }: PageProps) => {
+  const { id } = await params;
+  return <NotesRedirect paramId={id} />;
 };
 
 export default NotePage;

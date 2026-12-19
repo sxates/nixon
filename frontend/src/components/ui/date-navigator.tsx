@@ -33,7 +33,7 @@ export interface DateNavigatorProps {
   leading?: React.ReactNode;
   /** Between the label and the next arrow (a date picker). */
   trailing?: React.ReactNode;
-  /** Width for the label, so the arrows don't move as it changes (`min-w-[9.5rem]`). */
+  /** Width for the label, so the arrows don't move as it changes (`min-w-38`). */
   labelClassName?: string;
   className?: string;
 }

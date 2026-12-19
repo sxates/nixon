@@ -126,7 +126,7 @@ describe('MentionInput', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it('closes on blur and on Tab', async () => {
+  it('closes on blur-sm and on Tab', async () => {
     const { input } = await setup();
     type(input, '@sa');
     await screen.findByText('Sam Rivera');
@@ -138,7 +138,7 @@ describe('MentionInput', () => {
     await waitFor(() => expect(screen.queryByText('Sam Rivera')).toBeNull());
   });
 
-  it('Enter then blur submits once; Esc then blur never submits', async () => {
+  it('Enter then blur-sm submits once; Esc then blur-sm never submits', async () => {
     const { input, onSubmit } = await setup({ submitOnBlur: true });
     type(input, 'Hello');
     fireEvent.keyDown(input, { key: 'Enter' });

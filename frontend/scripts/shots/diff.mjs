@@ -11,6 +11,11 @@ import { loadManifest } from './lib/manifest.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..', '..');
 
+/**
+ * @param {Buffer} aBuf
+ * @param {Buffer} bBuf
+ * @param {{ threshold?: number, ignore?: Array<[number, number, number, number]> }} [opts]
+ */
 export function diffPng(aBuf, bBuf, { threshold = 0.1, ignore = [] } = {}) {
   const a = PNG.sync.read(aBuf), b = PNG.sync.read(bBuf);
   if (a.width !== b.width || a.height !== b.height) throw new Error(`size mismatch ${a.width}x${a.height} vs ${b.width}x${b.height}`);

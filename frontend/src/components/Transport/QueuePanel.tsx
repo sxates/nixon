@@ -59,7 +59,7 @@ function Row({
         <span className="min-w-0 flex-1 truncate text-xs text-foreground">{row.title}</span>
         <span className="u-section-label-sm shrink-0">{row.stageLabel}</span>
       </div>
-      {row.error && <p className="break-words pl-[18px] text-label text-destructive">{row.error}</p>}
+      {row.error && <p className="wrap-break-word pl-[18px] text-label text-destructive">{row.error}</p>}
       {/* A static 60% fill, not a shimmer: the rail's liveness comes from the lamp and the
           counter. Indeterminate bars that animate forever read as progress they can't report. */}
       {active && (

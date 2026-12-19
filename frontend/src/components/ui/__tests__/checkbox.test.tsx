@@ -56,7 +56,7 @@ describe('Checkbox', () => {
     expect(onCheckedChange).not.toHaveBeenCalled();
   });
 
-  it('uses the brand fill when checked and the focus ring', () => {
+  it('uses the brand fill when checked and the focus ring-3', () => {
     render(<Checkbox aria-label="Work" defaultChecked />);
     const el = screen.getByRole('checkbox');
     expect(el.className).toContain('bg-brand');

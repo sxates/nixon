@@ -129,7 +129,7 @@ export function InlineSpeakerAssign({
         <button // ui-gate: allow the transcript speaker name IS the trigger: typed caps in the speaker colour inside a virtualized row, not Button chrome
           type="button"
           className={cn(
-            'u-speaker group -ml-1 flex items-center gap-0.5 whitespace-nowrap rounded-md px-1 py-0 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            'u-speaker group -ml-1 flex items-center gap-0.5 whitespace-nowrap rounded-md px-1 py-0 hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
             speakerColorClass(speakerKey),
           )}
           title="Assign this speaker to a Person"

@@ -36,7 +36,7 @@ export function RecordAgendaPanel({ meetingId }: { meetingId: string }) {
   if (!markdown) return null;
 
   return (
-    <div className="flex max-h-[38%] flex-shrink-0 flex-col overflow-hidden border-b border-border bg-muted/40">
+    <div className="flex max-h-[38%] shrink-0 flex-col overflow-hidden border-b border-border bg-muted/40">
       <h2 className="u-section-label px-5 pt-3">Agenda — what you planned to cover</h2>
       <div className="min-h-0 overflow-y-auto px-5 pb-3 pt-1.5">
         <AnswerMarkdown markdown={markdown} sources={[]} />

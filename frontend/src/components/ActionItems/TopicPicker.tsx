@@ -41,10 +41,10 @@ export function TopicPicker({ topics, value, onChange, className }: TopicPickerP
           size="sm"
           aria-label={`Topic: ${label}`}
           title={label}
-          className={cn('h-8 max-w-[11rem] flex-shrink-0 gap-1 px-2.5 font-normal', !value && 'text-muted-foreground', className)}
+          className={cn('h-8 max-w-44 shrink-0 gap-1 px-2.5 font-normal', !value && 'text-muted-foreground', className)}
         >
           <span className="truncate">{label}</span>
-          <DeckIcon icon={ChevronDown} size={14} className="flex-shrink-0 opacity-60" />
+          <DeckIcon icon={ChevronDown} size={14} className="shrink-0 opacity-60" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="max-h-72 overflow-y-auto">

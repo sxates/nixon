@@ -36,7 +36,7 @@ describe('Tabs', () => {
     expect(active.className).toContain('border-b-2');
     expect(active.className).toContain('data-[state=active]:border-brand');
     expect(active.className).toContain('font-semibold');
-    expect(active.className).not.toContain('data-[state=active]:shadow');
+    expect(active.className).not.toContain('data-[state=active]:shadow-sm');
   });
 
   it('renders a numeric badge as a count chip', () => {

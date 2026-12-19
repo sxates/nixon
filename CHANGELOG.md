@@ -19,7 +19,13 @@ redesign has been through real use. Git tags are plain `vX.Y.Z`.
 
 ## [Unreleased]
 
-_(nothing yet)_
+### Changed
+
+- Various improvements in performance and security.
+
+### Internal
+
+- Frontend majors (specs/0095), in four gated stages: ESLint 8 → 9 (flat `eslint.config.mjs`; react-hooks 7's React Compiler checks are warnings), TypeScript 5.9 → 6.0, vitest 2 → 4.1 with vite 8 and jsdom 29 (vitest 5 / jsdom 30 exclude Node 25); React 18 → 19; Next 14 → 16, still on webpack (`--webpack`); Tailwind 3 → 4 with `tailwind.config.js` kept via `@config`, BlockNote overrides moved out of `@layer` (native cascade layers let BlockNote's CSS win), and `@source` for `@blocknote/shadcn`; BlockNote 0.36 → 0.58 with Tiptap 3 (summary headings keep their old spacing and weight; markdown export writes tight lists); framer-motion 15, lucide-react 1.x, `tw-animate-css` replacing `tailwindcss-animate`; `zod`, `react-hook-form` and `@heroicons/react` removed as unused. `pnpm audit --prod`: 32 advisories → 0. The never-run upstream Bun test for `blocknote-markdown` is now a vitest test with a real-editor round trip.
 
 ## [0.19.2] - 2026-12-18
 

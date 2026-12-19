@@ -99,7 +99,7 @@ export function DueDateControl({
           title={title ?? 'Set a due date'}
           className={cn(
             'inline-flex min-w-0 cursor-pointer items-center gap-1 rounded-md px-1 py-px text-left transition-colors hover:bg-muted',
-            'focus:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-muted',
+            'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-muted',
             size === 'body' ? 'text-sm' : 'text-caption',
             urgent ? 'text-brand' : label ? 'text-muted-foreground' : 'text-engrave',
             !label &&

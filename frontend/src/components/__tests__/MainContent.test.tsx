@@ -12,6 +12,6 @@ describe('MainContent', () => {
   it('reserves the rail height at the bottom', () => {
     const { container } = render(<MainContent><div>x</div></MainContent>);
     const main = container.querySelector('main')!;
-    expect(main.className).toContain('pb-[var(--rail-h)]');
+    expect(main.className).toContain('pb-(--rail-h)');
   });
 });

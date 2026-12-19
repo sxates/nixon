@@ -19,7 +19,7 @@
  * Options: --port (default 3119), --delay ms after load (default 2500),
  *          --width/--height viewport.
  *
- * Prereq: a dev server on --port (see SKILL.md: `pnpm exec next dev -p 3119`).
+ * Prereq: a dev server on --port (see SKILL.md: `pnpm exec next dev --webpack -p 3119`).
  */
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';

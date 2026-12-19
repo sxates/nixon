@@ -48,7 +48,7 @@ export function PromptPicker({
           className={className}
         >
           <span className="truncate">{label}</span>
-          <ChevronDown size={14} className="flex-shrink-0 text-muted-foreground" />
+          <ChevronDown size={14} className="shrink-0 text-muted-foreground" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

@@ -424,7 +424,11 @@ describe('TasksPage (specs/0088 To-Do / Inbox / Done)', () => {
     await waitFor(() =>
       expect(callsTo('api_set_action_item_status').at(-1)![1]).toMatchObject({ id: 'a', status: 'open' }),
     );
-    expect(screen.getByRole('checkbox', { name: 'Mark "First item" as completed' })).not.toBeChecked();
+    // The re-render follows the status call (React 19 schedules it after the awaited invoke),
+    // so wait for it instead of reading the DOM the instant the call is recorded.
+    expect(
+      await screen.findByRole('checkbox', { name: 'Mark "First item" as completed' }),
+    ).not.toBeChecked();
   });
 
   it('a click outside the list releases the selection', async () => {

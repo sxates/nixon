@@ -44,7 +44,7 @@ export function QueueRow({ collapsed = false }: { collapsed?: boolean }) {
             aria-label={`Queue ${view.count} — ${line}`}
             title={`Queue ${view.count} — ${line}`}
             data-sidebar-row
-            className={cn(SIDEBAR_ROW, 'transition-colors hover:bg-key focus:outline-none focus-visible:ring-2 focus-visible:ring-ring')}
+            className={cn(SIDEBAR_ROW, 'transition-colors hover:bg-key focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring')}
           >
             <IconSlot name="queue">
               <LampDot tone={view.lamp} label="Queue" decorative />
@@ -54,7 +54,7 @@ export function QueueRow({ collapsed = false }: { collapsed?: boolean }) {
           <button // ui-gate: allow sidebar row (row.ts geometry), see SidebarRow
             type="button"
             data-sidebar-row
-            className={cn(SIDEBAR_ROW, 'relative text-left transition-colors hover:bg-key focus:outline-none focus-visible:ring-2 focus-visible:ring-ring')}
+            className={cn(SIDEBAR_ROW, 'relative text-left transition-colors hover:bg-key focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring')}
           >
             {/* The lamp is narrower than a glyph, so it rides in the shared icon column —
                 otherwise "Queue" would start left of every other label. */}
@@ -62,6 +62,9 @@ export function QueueRow({ collapsed = false }: { collapsed?: boolean }) {
               <LampDot tone={view.lamp} label="Queue" decorative />
             </IconSlot>
             <span className="u-section-label text-engrave">Queue {view.count}</span>
+            {/* The space keeps the button's accessible name "Queue N <status>": flex drops it
+                visually, but without CSS (and in some engines' name computation) two adjacent
+                spans otherwise run together as "Queue 0Idle". */}{' '}
             {/* One line, always — a wrapping status line would shift the settings row below
                 it every time a stage name changed. `SIDEBAR_LABEL` is for the label; this
                 trailing status line keeps its own right inset, and a left gap so a long line

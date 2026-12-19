@@ -32,7 +32,7 @@ interface SelectionActionBarProps {
   onNewSpeaker: () => void;
   onClear: () => void;
   /** The transcript view's root: Escape only clears while the transcript owns it. */
-  scopeRef: RefObject<HTMLElement>;
+  scopeRef: RefObject<HTMLElement | null>;
 }
 
 /** Keys these own Escape themselves (close a menu, cancel an edit, collapse a picker). */

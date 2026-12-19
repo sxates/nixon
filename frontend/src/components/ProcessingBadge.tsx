@@ -13,7 +13,7 @@ import { LampDot } from '@/components/Transport/LampDot';
 
 export function ProcessingBadge() {
   return (
-    <span className="inline-flex flex-shrink-0 items-center gap-1.5">
+    <span className="inline-flex shrink-0 items-center gap-1.5">
       <LampDot tone="amber" label="Processing" decorative />
       <span className="u-section-label text-brand">Processing</span>
     </span>

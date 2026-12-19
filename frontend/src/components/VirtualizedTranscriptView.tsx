@@ -583,7 +583,7 @@ export const VirtualizedTranscriptView: React.FC<VirtualizedTranscriptViewProps>
             role="region"
             aria-label="Meeting transcript"
             tabIndex={0}
-            className="flex flex-col h-full overflow-y-auto bg-paper px-4 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex flex-col h-full overflow-y-auto bg-paper px-4 py-2 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
         >
             {/* Content. The redundant in-list "Recording" status bar was removed —
                 the recording state + timer already live in the screen header. While the

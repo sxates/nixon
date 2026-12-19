@@ -43,7 +43,7 @@ export function AudioSetupSubmenu({ setup, disabled, onChoose }: AudioSetupSubme
     <DropdownMenuSub>
       <DropdownMenuSubTrigger
         disabled={disabled}
-        className="data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+        className="data-disabled:pointer-events-none data-disabled:opacity-50"
         title={disabled ? 'Available once speaker identification finishes' : undefined}
       >
         Who was on the mic?

@@ -69,7 +69,7 @@ function renderInline(
         type="button"
         title={`Open “${title}”`}
         onClick={() => onOpenMeeting(source.meetingId)}
-        className="mx-0.5 inline-flex max-w-[16rem] items-baseline gap-1 rounded-sm border border-brand-edge bg-brand-wash px-2 py-px align-baseline text-caption font-semibold leading-normal text-brand transition-colors hover:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="mx-0.5 inline-flex max-w-[16rem] items-baseline gap-1 rounded-sm border border-brand-edge bg-brand-wash px-2 py-px align-baseline text-caption font-semibold leading-normal text-brand transition-colors hover:border-brand focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span className="truncate">{title}</span>
       </button>,

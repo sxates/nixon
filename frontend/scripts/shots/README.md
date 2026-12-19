@@ -153,7 +153,7 @@ there, serves that copy's `out/`, and removes the scratch directory on exit (inc
 TMP=$(mktemp -d)
 rsync -a --exclude .git --exclude node_modules --exclude .next --exclude out --exclude target "$PWD/" "$TMP/frontend/"
 ln -s "$PWD/node_modules" "$TMP/frontend/node_modules"
-( cd "$TMP/frontend" && ./node_modules/.bin/next build )
+( cd "$TMP/frontend" && ./node_modules/.bin/next build --webpack )
 # ...serve $TMP/frontend/out and screenshot as usual, then: rm -rf "$TMP"
 ```
 

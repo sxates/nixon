@@ -133,7 +133,7 @@ describe('to-do detail page', () => {
     expect(callsTo('api_set_action_item_notes')[0][1]).toEqual({ id: 'ai-1', markdown: 'Draft notes' });
   });
 
-  it('notes save on blur and flush on unmount', async () => {
+  it('notes save on blur-sm and flush on unmount', async () => {
     stub(detail());
     const { unmount } = render(<TaskItemPage />);
     const box = (await screen.findByLabelText('Notes')) as HTMLTextAreaElement;
@@ -301,7 +301,7 @@ describe('to-do detail page', () => {
     expect(ev).toBe(false); // default prevented
   });
 
-  it('Enter then blur saves the title once', async () => {
+  it('Enter then blur-sm saves the title once', async () => {
     stub(detail());
     render(<TaskItemPage />);
     const title = (await screen.findByLabelText('To-Do title')) as HTMLTextAreaElement;

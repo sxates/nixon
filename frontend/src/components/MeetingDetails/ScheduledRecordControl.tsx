@@ -222,7 +222,7 @@ export function ScheduledRecordControl({
         : 'Start recording — this Meeting keeps its calendar attendees';
 
   return (
-    <div className="mt-1 flex flex-shrink-0 items-center gap-2">
+    <div className="mt-1 flex shrink-0 items-center gap-2">
       {showCountdown && countdownLabel && (
         <span className="whitespace-nowrap text-xs text-muted-foreground">{countdownLabel}</span>
       )}

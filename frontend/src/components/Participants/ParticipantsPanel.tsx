@@ -394,7 +394,7 @@ export function ParticipantsPanel({
           'grid items-center gap-x-4 gap-y-2',
           isCompact
             ? 'max-h-56 grid-cols-1 overflow-y-auto pr-1'
-            : '[grid-template-columns:repeat(auto-fit,minmax(11.5rem,1fr))]',
+            : 'grid-cols-[repeat(auto-fit,minmax(11.5rem,1fr))]',
         )}
       >
         {splitForDisplay(participants, PARTICIPANT_CAP, expanded).shown.map((participant) => {

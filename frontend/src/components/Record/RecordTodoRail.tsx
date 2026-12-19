@@ -73,7 +73,7 @@ export function RecordTodoRail({ meetingId }: { meetingId: string | null }) {
       aria-label="To-Dos"
       // The Transcript view's rail width (RecordRail), so the right column doesn't change
       // size between views (owner feedback, v0.18).
-      className="flex w-[40%] max-w-[440px] flex-shrink-0 flex-col overflow-hidden border-l border-border bg-background"
+      className="flex w-[40%] max-w-[440px] shrink-0 flex-col overflow-hidden border-l border-border bg-background"
     >
       <RecordTodos meetingId={meetingId} />
     </aside>
@@ -81,7 +81,7 @@ export function RecordTodoRail({ meetingId }: { meetingId: string | null }) {
 }
 
 /** The heading row's box: the record screen's shared strip. */
-const HEADING_STRIP = cn('flex flex-shrink-0 items-center border-b border-border px-5 py-1.5', RECORD_STRIP_HEIGHT);
+const HEADING_STRIP = cn('flex shrink-0 items-center border-b border-border px-5 py-1.5', RECORD_STRIP_HEIGHT);
 
 /**
  * The To-Do list itself. `heading` (default on) draws the "To-Dos" heading row: a
@@ -196,7 +196,7 @@ function RailBody({ meetingId, heading }: { meetingId: string; heading: boolean 
           />
         </div>
       )}
-      <div className="flex-shrink-0 px-5 pb-2 pt-3">
+      <div className="shrink-0 px-5 pb-2 pt-3">
         {!heading && several && <PanelHeader action={picker} />}
         {!several && topics !== null ? (
           <p className="u-row-meta mb-2 truncate">

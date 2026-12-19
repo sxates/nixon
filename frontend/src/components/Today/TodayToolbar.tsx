@@ -72,7 +72,7 @@ export function TodayToolbar({
   // standalone (tests) it keeps its own row.
   if (hasSlot) return <NavSlotPortal>{nav}</NavSlotPortal>;
   return (
-    <div className={cn('flex-shrink-0 pt-1.5', PAGE_GUTTER)}>
+    <div className={cn('shrink-0 pt-1.5', PAGE_GUTTER)}>
       <div className={`mx-auto ${MEETINGS_CONTENT_WIDTH}`}>
         <div className="mb-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1">
           {/* Date navigation: prev / label + picker / next, plus a Today reset. */}

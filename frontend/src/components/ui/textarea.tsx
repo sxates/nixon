@@ -18,10 +18,10 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
       <textarea
         data-variant={variant}
         className={cn(
-          "flex w-full rounded-md placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+          "flex w-full rounded-md placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
           variant === "bare"
             ? "min-h-0 resize-none overflow-hidden border-0 bg-transparent px-1 py-0.5 shadow-none transition-colors hover:bg-muted"
-            : "min-h-[60px] border border-input bg-transparent px-3 py-2 shadow-sm",
+            : "min-h-[60px] border border-input bg-transparent px-3 py-2 shadow-xs",
           size === "title"
             ? "font-display text-title font-semibold"
             : "text-base md:text-sm",

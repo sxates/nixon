@@ -1,7 +1,8 @@
 import type { Block } from "@blocknote/core";
 
 interface MarkdownCapableEditor {
-  blocksToMarkdownLossy: (blocks: Block[]) => Promise<string>;
+  // BlockNote 0.58 returns the string directly; older versions returned a Promise (specs/0095).
+  blocksToMarkdownLossy: (blocks: Block[]) => string | Promise<string>;
 }
 
 interface MarkdownConversionOptions {

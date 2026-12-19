@@ -115,10 +115,10 @@ export function SegmentedControl({
               }
             }}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-sm font-semibold disabled:pointer-events-none disabled:opacity-50 transition-colors [transition-duration:140ms] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              'inline-flex items-center gap-1.5 rounded-sm font-semibold disabled:pointer-events-none disabled:opacity-50 transition-colors [transition-duration:140ms] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
               size === 'compact' ? 'px-2 text-caption' : 'px-3 text-xs',
               active
-                ? 'bg-card text-foreground shadow-sm'
+                ? 'bg-card text-foreground shadow-xs'
                 : 'text-muted-foreground hover:text-foreground'
             )}
           >

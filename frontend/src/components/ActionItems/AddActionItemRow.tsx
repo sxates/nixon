@@ -95,13 +95,13 @@ export function AddActionItemRow({
       {showPicker ? (
         <TopicPicker topics={topics ?? []} value={topic} onChange={setTopic} />
       ) : topic && (
-        <TopicChip name={topic.name} label={`Remove Topic ${topic.name}`} onClick={() => setTopic(null)} className="flex-shrink-0" />
+        <TopicChip name={topic.name} label={`Remove Topic ${topic.name}`} onClick={() => setTopic(null)} className="shrink-0" />
       )}
       <Button
         type="submit"
         size="sm"
         variant="dashed"
-        className="h-8 flex-shrink-0 gap-1 px-2.5"
+        className="h-8 shrink-0 gap-1 px-2.5"
         disabled={!draft.trim() || isSubmitting}
       >
         <Plus />

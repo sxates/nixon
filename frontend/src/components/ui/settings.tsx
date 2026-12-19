@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
  * Settings primitives — ONE vocabulary for every Settings surface.
  *
  * Before this file the Settings pages spoke three dialects: the Plan 3 "ruled row"
- * (RecordingSettings), the old shadcn `p-6 shadow-sm` card with an `h3 text-lg`
+ * (RecordingSettings), the old shadcn `p-6 shadow-xs` card with an `h3 text-lg`
  * (PreferenceSettings, BetaSettings, SummaryModelSettings…), and ad-hoc bare labels
  * (TranscriptSettings). Same idea, three different text/box styles per tab.
  *

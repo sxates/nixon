@@ -38,7 +38,7 @@ describe('TopicDescription', () => {
     await waitFor(() => expect(screen.queryByRole('textbox', { name: 'Description' })).toBeNull());
   });
 
-  it('a blur save followed by Done writes once', async () => {
+  it('a blur-sm save followed by Done writes once', async () => {
     render(<TopicDescription topicId="topic-1" description="First." />);
     fireEvent.click(screen.getByRole('button', { name: 'Edit description' }));
     const box = screen.getByRole('textbox', { name: 'Description' });

@@ -96,9 +96,9 @@ export const Callout = React.forwardRef<HTMLDivElement, CalloutProps>(function C
       {structured ? (
         <>
           {lead != null ? (
-            // `h-[1lh]`: one line box of the Callout's own text size, so the lead centres on
+            // `h-lh`: one line box of the Callout's own text size, so the lead centres on
             // the first line whether the body wraps or not.
-            <div data-callout-lead="" className="flex h-[1lh] flex-none items-center">
+            <div data-callout-lead="" className="flex h-lh flex-none items-center">
               {lead}
             </div>
           ) : null}

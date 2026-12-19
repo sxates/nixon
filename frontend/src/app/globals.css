@@ -1,6 +1,14 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+/* animate-in/out, fade-*, zoom-*, slide-in-from-* (Radix open/close), replacing the v3
+   tailwindcss-animate plugin (specs/0095). */
+@import 'tw-animate-css';
+/* Tailwind 4 (specs/0095): the theme tokens stay in tailwind.config.js (also read by
+   lib/utils.ts, summary-heading-scale.test.ts and the token gate), loaded here. */
+@config '../../tailwind.config.js';
+/* BlockNote 0.58's shadcn UI (slash menu, formatting toolbar, link popover) is written in plain
+   Tailwind classes that its own style.css does not include, and Tailwind 4 never scans
+   node_modules on its own, so point it at the package (specs/0095). */
+@source '../../node_modules/@blocknote/shadcn/dist';
 
 /* Motion is mechanical (specs/0057 §2): a short opacity fade, no travel. */
 @keyframes fade-in {
@@ -243,20 +251,22 @@
     --shadow-card: 0 1px 2px hsl(0 0% 0% / 0.3);
     --scrim: 0 0% 0% / 0.7;
   }
+}
 
-  /* specs/0061 W2: sonner's richColors ship cold web green/blue from node_modules; the
-     off-token gate cannot see them, so every toast variant is re-based on the lamps here. */
-  html [data-sonner-toaster][data-sonner-theme] {
-    --normal-bg: hsl(var(--card)); --normal-border: hsl(var(--border)); --normal-text: hsl(var(--foreground));
-    /* specs/0061 final review: the close button's hover state otherwise falls
-       back to sonner's own raw hsl(0,0%,12%)/hsl(0,0%,20%) from
-       node_modules/sonner/dist/styles.css — off-token in both themes. */
-    --normal-bg-hover: hsl(var(--muted)); --normal-border-hover: hsl(var(--border));
-    --success-bg: hsl(var(--card)); --success-border: hsl(var(--success) / 0.5); --success-text: hsl(var(--success));
-    --info-bg: hsl(var(--card)); --info-border: hsl(var(--brand) / 0.5); --info-text: hsl(var(--brand));
-    --warning-bg: hsl(var(--card)); --warning-border: hsl(var(--brand) / 0.6); --warning-text: hsl(var(--brand));
-    --error-bg: hsl(var(--card)); --error-border: hsl(var(--record) / 0.5); --error-text: hsl(var(--record));
-  }
+/* Outside @layer (specs/0095): sonner's stylesheet is unlayered, so inside a cascade layer this
+   re-theme lost to it whatever the specificity. */
+/* specs/0061 W2: sonner's richColors ship cold web green/blue from node_modules; the
+   off-token gate cannot see them, so every toast variant is re-based on the lamps here. */
+html [data-sonner-toaster][data-sonner-theme] {
+  --normal-bg: hsl(var(--card)); --normal-border: hsl(var(--border)); --normal-text: hsl(var(--foreground));
+  /* specs/0061 final review: the close button's hover state otherwise falls
+     back to sonner's own raw hsl(0,0%,12%)/hsl(0,0%,20%) from
+     node_modules/sonner/dist/styles.css — off-token in both themes. */
+  --normal-bg-hover: hsl(var(--muted)); --normal-border-hover: hsl(var(--border));
+  --success-bg: hsl(var(--card)); --success-border: hsl(var(--success) / 0.5); --success-text: hsl(var(--success));
+  --info-bg: hsl(var(--card)); --info-border: hsl(var(--brand) / 0.5); --info-text: hsl(var(--brand));
+  --warning-bg: hsl(var(--card)); --warning-border: hsl(var(--brand) / 0.6); --warning-text: hsl(var(--brand));
+  --error-bg: hsl(var(--card)); --error-border: hsl(var(--record) / 0.5); --error-text: hsl(var(--record));
 }
 
 @layer base {
@@ -274,8 +284,7 @@
   /* Nixon deck typography — Archivo is the panel/UI face. Apply `.font-display`
      to title elements that aren't semantic h1/h2 (the app uses styled divs). */
   h1,
-  h2,
-  .font-display {
+  h2 {
     font-family: var(--font-archivo), "Helvetica Neue", -apple-system, sans-serif;
     font-weight: 600;
     letter-spacing: -0.011em;
@@ -363,92 +372,115 @@
     scrollbar-width: thin;
     scrollbar-color: hsl(var(--border)) transparent;
   }
+}
 
-  /* BlockNote Editor - Override fixed dimensions for responsive layout */
-  .bn-container {
-    width: 100% !important;
-    max-width: none !important;
-    overflow: visible !important;
-  }
+/* BlockNote overrides — deliberately OUTSIDE any @layer (specs/0095). Tailwind 4 emits
+   `@layer base` as a native cascade layer, and BlockNote's own stylesheet is unlayered, so
+   any override left inside the layer loses to it whatever the order (the summary headings
+   jumped back to BlockNote's 3em/2em and its font). Unlayered, these win by order and
+   specificity again, as they did under Tailwind 3. Keep third-party overrides here. */
+/* BlockNote Editor - Override fixed dimensions for responsive layout */
+.bn-container {
+  width: 100% !important;
+  max-width: none !important;
+  overflow: visible !important;
+}
 
-  .bn-editor {
-    width: 100% !important;
-    max-width: none !important;
-    overflow: visible !important;
-  }
+.bn-editor {
+  width: 100% !important;
+  max-width: none !important;
+  overflow: visible !important;
+}
 
-  /* Disable internal scrolling - let parent handle all scrolling */
-  .ProseMirror {
-    overflow: visible !important;
-  }
+/* Disable internal scrolling - let parent handle all scrolling */
+.ProseMirror {
+  overflow: visible !important;
+}
 
-  /* Ensure BlockNote content area is responsive */
-  .bn-block-outer {
-    max-width: 100% !important;
-  }
+/* Ensure BlockNote content area is responsive */
+.bn-block-outer {
+  max-width: 100% !important;
+}
 
-  .bn-default-styles {
-    max-width: none !important;
-  }
+.bn-default-styles {
+  max-width: none !important;
+}
 
-  /* Disable scrolling on any BlockNote wrapper elements */
-  [data-node-type] {
-    overflow: visible !important;
-  }
+/* Disable scrolling on any BlockNote wrapper elements */
+[data-node-type] {
+  overflow: visible !important;
+}
 
-  /* Meeting-details document view: the generated summary blends into the cream
-     page instead of sitting in BlockNote's default white editor card (matches the
-     mockup, and the "bare" notes treatment). Scoped to `.summary-doc` so other
-     BlockNote editors (live notes panel, etc.) are unaffected. */
-  /* BlockNote declares its `--bn-colors-*` variables ON `.bn-container` itself
-     (@blocknote/shadcn/style.css — the stylesheet this app actually imports, in
-     BlockNoteSummaryView.tsx / Editor.tsx; @blocknote/react ships the same tokens but isn't
-     the file loaded here), with `.bn-container[data-color-scheme=dark]` supplying
-     the dark values — and the editor gets that attribute from `theme={resolved}`. A
-     declaration on an ANCESTOR (`.summary-doc`) can therefore never win, so both overrides
-     target `.bn-container` directly: the light rule drops the white editor card, and the dark
-     rule replaces BlockNote's built-in dark-theme grey with the app's own foreground so the
-     summary reads as Deck's cream rather than a second, greyer text colour. */
-  .summary-doc .bn-container {
-    --bn-colors-editor-background: transparent;
-  }
-  .dark .summary-doc .bn-container {
-    --bn-colors-editor-background: transparent;
-    --bn-colors-editor-text: hsl(var(--foreground));
-  }
-  .summary-doc .bn-container,
-  .summary-doc .bn-editor,
-  .summary-doc .ProseMirror {
-    background: transparent !important;
-  }
-  /* Smaller, calmer summary text (default BlockNote size read too large).
-     Headings use em internally, so scaling the base scales them too. */
-  .summary-doc .bn-editor,
-  .summary-doc .ProseMirror {
-    font-family: var(--font-plex-sans), "Helvetica Neue", sans-serif;
-    font-size: 14px !important;
-  }
-  /* Summary headings must never out-shout the meeting title above them. BlockNote sizes
-     headings from `--level` in em (h1 3em, h2 2em), which at this 14px base is 42px and 28px,
-     bigger than the 22px title (MeetingIdentityHeader). Cap the scale below the title:
-     20 / 18 / 16px. `summary-heading-scale.test.ts` fails if a heading size reaches the
-     title's size. Same element as BlockNote's own `--level`, so the em-based
-     font-size rule picks these up. */
-  .summary-doc [data-content-type="heading"][data-level="1"],
-  .summary-doc [data-content-type="heading"]:not([data-level]) {
-    --level: 20px;
-  }
-  .summary-doc [data-content-type="heading"][data-level="2"] {
-    --level: 18px;
-  }
-  .summary-doc [data-content-type="heading"][data-level="3"] {
-    --level: 16px;
-  }
-  /* Remove BlockNote's 54px editor inset so the summary text aligns with the
-     title/tabs/toolbar at the column's own padding edge. */
-  .summary-doc .bn-editor {
-    padding-inline: 0 !important;
-  }
+/* Meeting-details document view: the generated summary blends into the cream
+   page instead of sitting in BlockNote's default white editor card (matches the
+   mockup, and the "bare" notes treatment). Scoped to `.summary-doc` so other
+   BlockNote editors (live notes panel, etc.) are unaffected. */
+/* BlockNote 0.58 declares `--bn-editor-background` / `--bn-editor-color` ON `.bn-root` itself
+   (@blocknote/shadcn/style.css, imported in BlockNoteSummaryView.tsx / Editor.tsx), resolving them
+   from its own palette, with `.bn-root[data-color-scheme=dark]` switching that palette — the editor
+   gets the attribute from `theme={resolved}`. (0.36 used `--bn-colors-editor-*` on `.bn-container`;
+   specs/0095.) A declaration on an ANCESTOR (`.summary-doc`) can never win, so both overrides target
+   `.bn-root` directly: the light rule drops the white editor card, and the dark rule replaces
+   BlockNote's dark-theme grey with the app's own foreground so the summary reads as Deck's cream
+   rather than a second, greyer text colour. tailwind4-regressions.test.tsx fails if a `--bn-*`
+   variable set here doesn't exist in the installed BlockNote. */
+.summary-doc .bn-root {
+  --bn-editor-background: transparent;
+}
+.dark .summary-doc .bn-root {
+  --bn-editor-background: transparent;
+  --bn-editor-color: hsl(var(--foreground));
+}
+.summary-doc .bn-container,
+.summary-doc .bn-editor,
+.summary-doc .ProseMirror {
+  background: transparent !important;
+}
+/* Smaller, calmer summary text (default BlockNote size read too large).
+   Headings use em internally, so scaling the base scales them too. */
+.summary-doc .bn-editor,
+.summary-doc .ProseMirror {
+  font-family: var(--font-plex-sans), "Helvetica Neue", sans-serif;
+  font-size: 14px !important;
+}
+/* Summary headings must never out-shout the meeting title above them. BlockNote sizes
+   headings from `--level` in em (h1 3em, h2 2em), which at this 14px base is 42px and 28px,
+   bigger than the 22px title (MeetingIdentityHeader). Cap the scale below the title:
+   20 / 18 / 16px. `summary-heading-scale.test.ts` fails if a heading size reaches the
+   title's size. Same element as BlockNote's own `--level`, so the em-based
+   font-size rule picks these up. */
+.summary-doc [data-content-type="heading"][data-level="1"],
+.summary-doc [data-content-type="heading"]:not([data-level]) {
+  --level: 20px;
+}
+.summary-doc [data-content-type="heading"][data-level="2"] {
+  --level: 18px;
+}
+.summary-doc [data-content-type="heading"][data-level="3"] {
+  --level: 16px;
+}
+/* BlockNote 0.58 changed two heading defaults the summary had relied on (specs/0095): an
+   18px gap above every heading (was 3px) and no bold on the heading element itself, so the
+   app's h1/h2 base weight (600) won. Keep the summary's look from before the upgrade. */
+.summary-doc [data-content-type="heading"] {
+  padding-top: 3px;
+}
+.summary-doc [data-content-type="heading"] .bn-inline-content {
+  font-weight: 700;
+}
+/* Remove BlockNote's 54px editor inset so the summary text aligns with the
+   title/tabs/toolbar at the column's own padding edge. */
+.summary-doc .bn-editor {
+  padding-inline: 0 !important;
+}
+
+
+/* The same face as h1/h2 for title elements that aren't semantic headings. A utility (not a
+   base-layer class) so .u-page-title / .u-doc-heading can @apply it under Tailwind 4. */
+@utility font-display {
+  font-family: var(--font-archivo), "Helvetica Neue", -apple-system, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.011em;
 }
 
 /* ---------------------------------------------------------------------------

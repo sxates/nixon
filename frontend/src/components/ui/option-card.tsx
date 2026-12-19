@@ -82,7 +82,7 @@ export const OptionCard = React.forwardRef<HTMLButtonElement, OptionCardProps>(f
       }}
       className={cn(
         'flex w-full flex-col items-start gap-1 rounded-md border px-3 py-2 text-left transition-colors',
-        'focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
         'disabled:cursor-default disabled:opacity-60',
         selected
           ? 'border-brand bg-card text-foreground'

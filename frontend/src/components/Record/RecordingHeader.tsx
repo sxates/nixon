@@ -106,7 +106,7 @@ export function RecordingHeader({
   // never wraps: wrapped under the controls, the meters' size fed back into the title
   // column's height they are sized from, and they flickered between the two positions.
   const meters = (
-    <div className="record-meters flex-shrink-0 items-start gap-2.5 py-4 pr-4">
+    <div className="record-meters shrink-0 items-start gap-2.5 py-4 pr-4">
       <VuMeter db={rmsToVu(level.mic.rms)} active={isRecordingActive} label="CH1 Mic" height={meterHeight} />
       <VuMeter db={rmsToVu(level.sys.rms)} active={isRecordingActive} label="CH2 Sys" height={meterHeight} />
     </div>
@@ -118,7 +118,7 @@ export function RecordingHeader({
   // the page gutter's 28px), so the back glyph and the first tab label share the x = 16px
   // edge. The meters sit outside PageHeader so they can span both rows of the left column.
   return (
-    <div className={cn('record-header flex flex-shrink-0 border-b border-border bg-panel', FACEPLATE_BEVEL)}>
+    <div className={cn('record-header flex shrink-0 border-b border-border bg-panel', FACEPLATE_BEVEL)}>
       <div className="flex min-w-0 flex-1 flex-col justify-end">
         <div ref={leftColumnRef} className={cn('pl-4 pr-4 pt-4', hasViewTabs ? 'pb-0' : 'pb-4')}>
           <PageHeader

@@ -325,7 +325,7 @@ export default function PageContent({
           keeps the narrower reading column. It sits OUTSIDE the scroll column (as on the person page), so the back button and
           title stay put while a long transcript scrolls; the sticky tab bar then pins
           directly beneath it. */}
-      <div data-testid="meeting-header" className="w-full flex-shrink-0">
+      <div data-testid="meeting-header" className="w-full shrink-0">
             <MeetingIdentityHeader
               width="page"
               // The default pt-7, like every other page with a back key (owner feedback,

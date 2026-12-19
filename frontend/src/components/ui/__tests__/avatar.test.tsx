@@ -84,14 +84,14 @@ describe('AvatarStack', () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it('overlaps by 4px with a card ring so a neighbour never covers the initials', () => {
+  it('overlaps by 4px with a card ring-3 so a neighbour never covers the initials', () => {
     const { container } = render(<AvatarStack people={people} size={22} />);
     const discs = Array.from(container.querySelectorAll('[data-avatar-stack] > *'));
     expect(discs[0]).not.toHaveClass('-ml-1');
     for (const d of discs.slice(1)) {
       expect(d).toHaveClass('-ml-1', 'border-2', 'border-card');
       // The old 7px overlap clipped the second initial on 22px discs.
-      expect(d.className).not.toContain('-ml-[7px]');
+      expect(d.className).not.toContain('ml-[-7px]');
     }
     expect(discs[0]).toHaveClass('h-[22px]', 'text-micro');
   });

@@ -130,13 +130,13 @@ export function InlineEditable({
       title="Click to edit"
       aria-label={ariaLabel}
       className={cn(
-        'group -ml-2 flex w-fit max-w-full gap-2 rounded-md px-2 py-1 text-left transition-colors hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'group -ml-2 flex w-fit max-w-full gap-2 rounded-md px-2 py-1 text-left transition-colors hover:bg-muted focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
         multiline ? 'items-start' : 'items-center',
       )}
     >
       <span
         className={cn(
-          truncate ? 'truncate' : 'whitespace-pre-wrap break-words',
+          truncate ? 'truncate' : 'whitespace-pre-wrap wrap-break-word',
           textClassName,
           isPlaceholder && 'text-muted-foreground',
         )}
@@ -147,7 +147,7 @@ export function InlineEditable({
         icon={Pencil}
         size={14}
         className={cn(
-          'flex-shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100',
+          'shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100',
           multiline && 'mt-1',
         )}
       />

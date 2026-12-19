@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 // docs/design-system.md §Component catalog — the one text button. Wave 0a aligned its
 // base with the hand-rolled copies (semibold, ring-2) so they have no reason to exist.
 describe('Button', () => {
-  it('is semibold with a 2px focus ring and the 3px control radius', () => {
+  it('is semibold with a 2px focus ring-3 and the 3px control radius', () => {
     render(<Button>Save</Button>);
     const el = screen.getByRole('button', { name: 'Save' });
     expect(el.className).toContain('font-semibold');

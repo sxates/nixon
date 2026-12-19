@@ -76,9 +76,9 @@ export function barClass(state: TimelineVisualState): string | null {
  * All Meetings shows — so every view marks it once, the same way (owner feedback
  * 2026-09-23: List and Week showed both the reels and an older lamp label).
  */
-export function StateChip({ state }: { state: TimelineVisualState }): JSX.Element | null {
+export function StateChip({ state }: { state: TimelineVisualState }): React.JSX.Element | null {
   const chip = (cls: string, label: string) => (
-    <span className={`u-section-label flex-shrink-0 ${cls}`}>{label}</span>
+    <span className={`u-section-label shrink-0 ${cls}`}>{label}</span>
   );
   switch (state) {
     case 'recording':
@@ -166,7 +166,7 @@ export function TimelineBlock({
         left: `${lane * widthPct}%`,
         width: `calc(${widthPct}% - ${LANE_GAP_PX}px)`,
       }}
-      className={`group absolute cursor-pointer overflow-hidden rounded-md border px-3 py-1.5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+      className={`group absolute cursor-pointer overflow-hidden rounded-md border px-3 py-1.5 text-left transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring ${
         // A compact block has one line (no meta row); centre it, or a block a few px
         // taller than another shows its title riding high (owner feedback 2026-09-24).
         compact ? 'flex flex-col justify-center' : ''
@@ -191,7 +191,7 @@ export function TimelineBlock({
               e.stopPropagation();
               onJoin(item);
             }}
-            className={`flex-shrink-0 ${compact ? 'h-5 px-2 text-label' : ''}`}
+            className={`shrink-0 ${compact ? 'h-5 px-2 text-label' : ''}`}
           >
             Join &amp; record
           </Button>
@@ -203,7 +203,7 @@ export function TimelineBlock({
               e.stopPropagation();
               onRecord(item);
             }}
-            className={`flex-shrink-0 ${compact ? 'h-5 px-2 text-label' : ''}`}
+            className={`shrink-0 ${compact ? 'h-5 px-2 text-label' : ''}`}
           >
             Record
           </Button>
@@ -221,7 +221,7 @@ export function TimelineBlock({
       </div>
       {!compact && (
         <div className="mt-0.5 flex min-w-0 items-center gap-2">
-          <span className="u-meta flex-shrink-0">
+          <span className="u-meta shrink-0">
             {validStart ? formatClockTime(start) : '--:--'}
           </span>
           {/* Faces instead of "· 3 attendees" — parity with All Meetings (owner feedback

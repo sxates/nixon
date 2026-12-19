@@ -104,7 +104,7 @@ export function MeetingsViewTabs({
   navSlotRef?: (el: HTMLDivElement | null) => void;
 }) {
   return (
-    <div className={cn('flex-shrink-0 pb-3', PAGE_GUTTER)}>
+    <div className={cn('shrink-0 pb-3', PAGE_GUTTER)}>
       <Tabs
         value={view}
         onValueChange={(next) => isMeetingsView(next) && onChooseView(next)}

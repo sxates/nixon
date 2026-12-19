@@ -198,5 +198,6 @@ module.exports = {
   // Union of the plugin sets from the former tailwind.config.js/.ts duel (spec 0031):
   // Tailwind resolves .js before .ts, so this file's theme was always the live one;
   // typography is carried over from the retired .ts config (no `prose` usage in src today).
-  plugins: [require("tailwindcss-animate"), require("@tailwindcss/typography")],
+  // Animations come from tw-animate-css, imported in globals.css (specs/0095).
+  plugins: [require("@tailwindcss/typography")],
 }

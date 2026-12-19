@@ -222,14 +222,14 @@ export const BlockComponent: React.FC<BlockProps> = ({
   return (
     <div 
       className={`group relative min-h-[24px] flex items-start rounded-md transition-all duration-150 ease-in-out
-        ${isSelected ? 'bg-brand-wash ring-1 ring-brand-edge shadow-sm' : 'hover:bg-accent'}`}
+        ${isSelected ? 'bg-brand-wash ring-1 ring-brand-edge shadow-xs' : 'hover:bg-accent'}`}
       onMouseDown={onMouseDown}
       onMouseEnter={onMouseEnter}
       onMouseUp={onMouseUp}
       onContextMenu={onContextMenu}
     >
       {block.type === 'bullet' && (
-        <div className="flex-shrink-0 mr-2 select-none mt-[2px]">•</div>
+        <div className="shrink-0 mr-2 select-none mt-[2px]">•</div>
       )}
 
       <div className="relative flex-1 py-0.5 px-1">
@@ -245,7 +245,7 @@ export const BlockComponent: React.FC<BlockProps> = ({
           onContextMenu={onContextMenu}
           rows={1}
           className={`
-            w-full resize-none overflow-hidden bg-transparent border-none p-0 focus:outline-none focus:ring-0
+            w-full resize-none overflow-hidden bg-transparent border-none p-0 focus:outline-hidden focus:ring-0
             transition-all duration-150 ease-in-out
             ${block.color === 'gray' ? 'text-muted-foreground' : ''}
             ${block.type === 'heading1' ? 'text-xl font-bold' : ''}

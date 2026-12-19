@@ -98,7 +98,7 @@ function SpeakerAvatar({
         // Undiarized: neutral avatar with a subtle person dot (no "undefined").
         return (
             <div
-                className="w-7 h-7 flex-shrink-0 rounded-full bg-muted flex items-center justify-center"
+                className="w-7 h-7 shrink-0 rounded-full bg-muted flex items-center justify-center"
                 aria-hidden="true"
             >
                 <StatusDot tone="muted" />
@@ -135,7 +135,7 @@ const SelectionCheckbox = memo(function SelectionCheckbox({
     onToggle: (id: string, index: number, shiftKey: boolean) => void;
 }) {
     return (
-        <div className="flex w-4 flex-shrink-0 items-center pt-1.5">
+        <div className="flex w-4 shrink-0 items-center pt-1.5">
             <Checkbox
                 size="sm"
                 checked={selected}
@@ -267,7 +267,7 @@ export const TranscriptSegment = memo(function TranscriptSegment({
             {!continuesRun && (
                 <div className="mb-1 flex items-center gap-[11px]">
                     {/* Keeps the header's avatar aligned with the checkbox column below. */}
-                    {selectable && onToggleSelect && <div className="w-4 flex-shrink-0" aria-hidden="true" />}
+                    {selectable && onToggleSelect && <div className="w-4 shrink-0" aria-hidden="true" />}
                     <SpeakerAvatar
                         speaker={speaker}
                         speakerName={speakerName}
@@ -308,7 +308,7 @@ export const TranscriptSegment = memo(function TranscriptSegment({
                 )}
                 {/* The avatar's gutter, held open on every line so a run's text forms one
                     left-aligned column whether or not the line carries a header. */}
-                <div className="w-7 flex-shrink-0" aria-hidden="true" />
+                <div className="w-7 shrink-0" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
                     {editing ? (
                         <>
@@ -335,7 +335,7 @@ export const TranscriptSegment = memo(function TranscriptSegment({
                     and the timestamp column never shifts as the pointer moves down the
                     transcript. Hidden while editing — the editor owns the row. */}
                 {!editing && (
-                    <div className="flex flex-shrink-0 items-center gap-0.5 pt-px">
+                    <div className="flex shrink-0 items-center gap-0.5 pt-px">
                         {userEdited && (
                             <Badge
                                 tone="outline"

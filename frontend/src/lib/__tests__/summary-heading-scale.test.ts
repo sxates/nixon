@@ -53,3 +53,30 @@ describe('summary heading scale', () => {
     expect(css).toMatch(/\.summary-doc \[data-content-type="heading"\]:not\(\[data-level\]\)/);
   });
 });
+
+/** Names of the `@layer` blocks (if any) enclosing `index` in `text`, by brace depth. */
+function enclosingLayers(text: string, index: number): string[] {
+  const stack: Array<string | null> = [];
+  const open = /@layer\s+([\w-]+)\s*\{|\{|\}/g;
+  let m: RegExpExecArray | null;
+  while ((m = open.exec(text)) && m.index < index) {
+    if (m[0] === '}') stack.pop();
+    else stack.push(m[1] ?? null);
+  }
+  return stack.filter((s): s is string => s !== null);
+}
+
+describe('BlockNote overrides and cascade layers (specs/0095)', () => {
+  // Tailwind 4 emits `@layer base` as a native cascade layer; BlockNote's stylesheet is
+  // unlayered, so an override inside any @layer loses to it whatever the source order.
+  it.each([
+    '.summary-doc [data-content-type="heading"][data-level="1"]',
+    '.summary-doc .bn-editor,',
+    '.summary-doc .bn-root {',
+    '.summary-doc [data-content-type="heading"] .bn-inline-content',
+  ])('keeps %s outside every @layer', (needle) => {
+    const at = css.indexOf(needle);
+    expect(at, `${needle} not found in globals.css`).toBeGreaterThan(-1);
+    expect(enclosingLayers(css, at)).toEqual([]);
+  });
+});

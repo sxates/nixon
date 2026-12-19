@@ -15,7 +15,7 @@ describe('cn() with the design-system tokens', () => {
     expect(cn('text-title', 'text-xs')).toBe('text-xs');
   });
 
-  it('treats shadow-card as a shadow', () => {
+  it('treats shadow-card as a shadow-sm', () => {
     expect(cn('shadow-card', 'shadow-none')).toBe('shadow-none');
   });
 });

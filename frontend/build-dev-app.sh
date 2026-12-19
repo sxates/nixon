@@ -46,7 +46,7 @@ echo "🛑 Quitting any running Dev Nixon + dev server..."
 osascript -e 'tell application "Dev Nixon" to quit' 2>/dev/null || true
 pkill -f "/Applications/Dev Nixon.app/Contents/MacOS" 2>/dev/null || true
 pkill -f "target/debug/nixon" 2>/dev/null || true         # the bare dev binary (same identifier)
-pkill -f "next dev -p 3118" 2>/dev/null || true
+pkill -f "next dev.*-p 3118" 2>/dev/null || true
 sleep 2
 
 echo "📦 Installing to /Applications (dev data in ~/Library/Application Support/ai.vinyl.app.debug is preserved)..."

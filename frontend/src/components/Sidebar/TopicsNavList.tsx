@@ -25,7 +25,7 @@ import { cn } from '@/lib/utils';
 
 const ROW_CLASS = cn(
   SIDEBAR_ROW,
-  'relative h-8 transition-colors hover:bg-key focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+  'relative h-8 transition-colors hover:bg-key focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
 );
 
 const isTopicsPath = (p: string | null) => p?.startsWith('/topics') ?? false;

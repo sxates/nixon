@@ -406,7 +406,7 @@ export function CalendarSettings() {
           <Button
             variant="brand"
             size="sm"
-            className="flex-shrink-0"
+            className="shrink-0"
             onClick={handleGoogleConnect}
             disabled={googleConnecting}
           >
@@ -478,7 +478,7 @@ export function CalendarSettings() {
             <>
               {/* State (c): connect in flight — cancel/dismiss affordance. */}
               {configured && googleConnecting && (
-                <div className="flex flex-shrink-0 items-center gap-2">
+                <div className="flex shrink-0 items-center gap-2">
                   <Spinner className="text-muted-foreground" />
                   <Button variant="outline" size="sm" onClick={handleGoogleConnectDismiss}>
                     Cancel
@@ -491,7 +491,7 @@ export function CalendarSettings() {
                 <Button
                   variant="brand"
                   size="sm"
-                  className="flex-shrink-0"
+                  className="shrink-0"
                   onClick={handleGoogleConnect}
                 >
                   Connect Google Calendar
@@ -500,7 +500,7 @@ export function CalendarSettings() {
 
               {/* State (d): connected — Sync now + Disconnect. */}
               {configured && !googleConnecting && connected && (
-                <div className="flex flex-shrink-0 items-center gap-2">
+                <div className="flex shrink-0 items-center gap-2">
                   <Button
                     variant="outline"
                     size="sm"
@@ -598,7 +598,7 @@ export function CalendarSettings() {
                           <span
                             data-testid={`calendar-sync-line-${calendar.id}`}
                             title={line.text}
-                            className={`ml-auto min-w-0 max-w-[60%] flex-shrink truncate text-xs ${
+                            className={`ml-auto min-w-0 max-w-[60%] shrink truncate text-xs ${
                               line.failed ? 'text-destructive' : 'text-muted-foreground'
                             }`}
                           >

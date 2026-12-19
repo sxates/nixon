@@ -78,7 +78,7 @@ export function MeetingTopicsRow({
         </Button>
       ))}
       {strip ? (
-        <Button variant="outline" size="xs" className={cn('flex-shrink-0', keyClassName)} onClick={() => setAdding(true)}>
+        <Button variant="outline" size="xs" className={cn('shrink-0', keyClassName)} onClick={() => setAdding(true)}>
           Add Topic
         </Button>
       ) : (

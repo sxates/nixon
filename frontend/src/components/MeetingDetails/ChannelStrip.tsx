@@ -109,7 +109,7 @@ export function ChannelStrip({
                   aria-label={`Filter transcript to ${r.displayName ?? r.speakerKey}`}
                   onClick={() => onSelect(r.speakerKey)}
                   className={cn(
-                    'flex items-center gap-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    'flex items-center gap-2 rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
                     selected && 'bg-muted',
                   )}
                 >
