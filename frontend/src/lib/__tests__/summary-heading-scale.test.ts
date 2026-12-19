@@ -73,6 +73,7 @@ describe('BlockNote overrides and cascade layers (specs/0095)', () => {
     '.summary-doc [data-content-type="heading"][data-level="1"]',
     '.summary-doc .bn-editor,',
     '.summary-doc .bn-container {',
+    '.summary-doc [data-content-type="heading"] .bn-inline-content',
   ])('keeps %s outside every @layer', (needle) => {
     const at = css.indexOf(needle);
     expect(at, `${needle} not found in globals.css`).toBeGreaterThan(-1);

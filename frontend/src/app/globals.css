@@ -2,6 +2,10 @@
 /* Tailwind 4 (specs/0095): the theme tokens stay in tailwind.config.js (also read by
    lib/utils.ts, summary-heading-scale.test.ts and the token gate), loaded here. */
 @config '../../tailwind.config.js';
+/* BlockNote 0.58's shadcn UI (slash menu, formatting toolbar, link popover) is written in plain
+   Tailwind classes that its own style.css does not include, and Tailwind 4 never scans
+   node_modules on its own, so point it at the package (specs/0095). */
+@source '../../node_modules/@blocknote/shadcn/dist';
 
 /* Motion is mechanical (specs/0057 §2): a short opacity fade, no travel. */
 @keyframes fade-in {
@@ -449,6 +453,15 @@
 }
 .summary-doc [data-content-type="heading"][data-level="3"] {
   --level: 16px;
+}
+/* BlockNote 0.58 changed two heading defaults the summary had relied on (specs/0095): an
+   18px gap above every heading (was 3px) and no bold on the heading element itself, so the
+   app's h1/h2 base weight (600) won. Keep the summary's look from before the upgrade. */
+.summary-doc [data-content-type="heading"] {
+  padding-top: 3px;
+}
+.summary-doc [data-content-type="heading"] .bn-inline-content {
+  font-weight: 700;
 }
 /* Remove BlockNote's 54px editor inset so the summary text aligns with the
    title/tabs/toolbar at the column's own padding edge. */

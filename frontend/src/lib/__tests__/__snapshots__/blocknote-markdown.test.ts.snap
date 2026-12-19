@@ -4,13 +4,11 @@ exports[`BlockNote markdown round trip (real editor) > keeps headings, lists, ma
 "# Key decisions
 
 * Ship the **firmware freeze** on Friday
-
 * Move the *buffer* change to Q1
 
 ## Next steps
 
 1. Book the room
-
 2. Send the deck to [Alice](https://example.com/alice)
 
 A closing paragraph with \`inline code\`.
