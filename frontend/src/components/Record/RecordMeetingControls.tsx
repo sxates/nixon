@@ -50,7 +50,7 @@ export function RecordMeetingControls({
     <div
       data-testid="record-meeting-bar"
       className={cn(
-        'flex flex-shrink-0 items-center gap-3 border-b border-border bg-card px-5 py-1.5',
+        'flex shrink-0 items-center gap-3 border-b border-border bg-card px-5 py-1.5',
         RECORD_STRIP_HEIGHT,
       )}
     >
@@ -68,7 +68,7 @@ export function RecordMeetingControls({
           />
         )}
       </div>
-      <div className="flex min-w-0 flex-shrink-0 items-center gap-2">
+      <div className="flex min-w-0 shrink-0 items-center gap-2">
         {/* Participants for the in-progress meeting (specs/0017). Use the authoritative SQLite
             meeting id, NOT the fabricated `currentMeetingId` from TranscriptContext (a
             `meeting-<timestamp>` IndexedDB id): adds made against that orphan id are lost at

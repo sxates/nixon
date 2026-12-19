@@ -228,7 +228,7 @@ function PersonDetailsContent() {
           <span className="flex min-w-0 items-start gap-4">
             {/* Decorative inside the h1 — the avatar renders the person's initials,
                 which would otherwise stutter the heading's accessible name. */}
-            <span aria-hidden="true" className="-mb-7 flex-shrink-0">
+            <span aria-hidden="true" className="-mb-7 shrink-0">
               <Avatar
                 name={name}
                 photo={person.photoDataUri}
@@ -250,7 +250,7 @@ function PersonDetailsContent() {
           </span>
         }
         subtitle={
-          <div className="pl-[4.5rem]">
+          <div className="pl-18">
             <InlineEditable
               value={person.role ?? ''}
               placeholder="Add a title"

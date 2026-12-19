@@ -129,7 +129,7 @@ function SettingsPageContent() {
           the title so it stays visible while the tab content scrolls. */}
       <PageHeader width="page" title="Settings" className="pb-0" />
 
-      <div className={cn('flex-shrink-0', PAGE_GUTTER)}>
+      <div className={cn('shrink-0', PAGE_GUTTER)}>
         {/* Underline tabs are the Tabs primitive's default style (docs/design-system.md).
             In the page column, like the title above and the content below. */}
         <TabsList className={cn('mx-auto mt-3 w-full', PAGE_CONTENT_WIDTH)}>

@@ -363,7 +363,7 @@ describe('PrepPanel (specs/0036)', () => {
         .toBeTruthy();
     });
 
-    it('renders the brief flat — no card border or shadow around it', async () => {
+    it('renders the brief flat — no card border or shadow-sm around it', async () => {
       stubInvoke({
         api_get_prep: () => makeView({ briefMarkdown: 'Where we left off.' }),
       });
@@ -372,7 +372,7 @@ describe('PrepPanel (specs/0036)', () => {
       await screen.findByText('Where we left off.');
       const brief = container.querySelector('section[aria-label="Pre-call brief"]')!;
       const boxed = Array.from(brief.querySelectorAll('div')).filter(
-        (el) => el.className.includes('border-border') && el.className.includes('shadow-sm'),
+        (el) => el.className.includes('border-border') && el.className.includes('shadow-xs'),
       );
       expect(boxed).toHaveLength(0);
     });

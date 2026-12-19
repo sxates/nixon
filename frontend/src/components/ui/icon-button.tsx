@@ -28,7 +28,7 @@ export const iconButtonVariants = cva(
   [
     'inline-flex flex-none items-center justify-center rounded-md text-muted-foreground',
     'transition-colors hover:text-foreground',
-    'focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+    'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
     'disabled:pointer-events-none disabled:opacity-60',
   ],
   {
@@ -43,7 +43,7 @@ export const iconButtonVariants = cva(
         // The icon-only face of `Button variant="outline"`: same surface, edge, shadow and
         // ink, so an icon segment in a `ButtonGroup` matches the text segments beside it.
         outline:
-          'border border-input bg-background text-foreground shadow-sm hover:bg-accent hover:text-accent-foreground data-[state=open]:bg-accent',
+          'border border-input bg-background text-foreground shadow-xs hover:bg-accent hover:text-accent-foreground data-[state=open]:bg-accent',
       },
     },
     defaultVariants: {

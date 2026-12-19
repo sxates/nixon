@@ -58,7 +58,7 @@ describe('SegmentTextEditor (specs/0061 W5)', () => {
     expect(onSave).not.toHaveBeenCalled();
   });
 
-  it('blur saves the trimmed text', () => {
+  it('blur-sm saves the trimmed text', () => {
     const onSave = vi.fn().mockResolvedValue(true);
     render(<SegmentTextEditor initialText="original" onSave={onSave} onCancel={vi.fn()} />);
 
@@ -70,7 +70,7 @@ describe('SegmentTextEditor (specs/0061 W5)', () => {
     expect(onSave).toHaveBeenCalledWith('blurred save');
   });
 
-  it('a blur after Enter-save does not fire a second save', () => {
+  it('a blur-sm after Enter-save does not fire a second save', () => {
     const onSave = vi.fn().mockResolvedValue(true);
     render(<SegmentTextEditor initialText="original" onSave={onSave} onCancel={vi.fn()} />);
 

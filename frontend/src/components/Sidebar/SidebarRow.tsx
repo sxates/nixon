@@ -69,7 +69,7 @@ export function NavRow({
       aria-current={active ? 'page' : undefined}
       className={cn(
         SIDEBAR_ROW,
-        'relative transition-colors hover:bg-key focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'relative transition-colors hover:bg-key focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
         active ? 'text-foreground' : 'text-engrave',
       )}
     >

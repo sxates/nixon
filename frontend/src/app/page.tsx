@@ -99,7 +99,7 @@ function MeetingsView() {
       {/* specs/0069 W4 — gated on `calendarConnected` (EventKit OR Google), never the
           EventKit-only status; `null` (not yet resolved) hides it. */}
       {calendarConnected === false && (
-        <div className={cn('flex-shrink-0', PAGE_GUTTER)}>
+        <div className={cn('shrink-0', PAGE_GUTTER)}>
           <div className={`mx-auto mb-4 w-full ${MEETINGS_CONTENT_WIDTH}`}>
             <ConnectCalendarNudge />
           </div>

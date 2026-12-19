@@ -8,7 +8,7 @@ vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn(async () => []) }));
 const item = { id: 'a', description: 'Send deck', status: 'open', source: 'manual', triage: 'listed' } as unknown as ActionItem;
 
 describe('ActionItemRow edit', () => {
-  it('Esc then the blur on unmount never saves the cancelled edit', async () => {
+  it('Esc then the blur-sm on unmount never saves the cancelled edit', async () => {
     const onEdit = vi.fn();
     render(
       <ActionItemRow item={item} assigneeName={null} candidates={[]} onSetStatus={vi.fn()}
@@ -22,7 +22,7 @@ describe('ActionItemRow edit', () => {
     expect(onEdit).not.toHaveBeenCalled();
   });
 
-  it('Enter then blur saves once', () => {
+  it('Enter then blur-sm saves once', () => {
     const onEdit = vi.fn();
     render(
       <ActionItemRow item={item} assigneeName={null} candidates={[]} onSetStatus={vi.fn()}

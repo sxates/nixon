@@ -110,7 +110,7 @@ describe('TopicHeader', () => {
     await waitFor(() => expect(unlinkTopic).toHaveBeenCalledWith('topic-1', 'series', 's-1'));
   });
 
-  it('Draft from Meetings fills the description and saves only on blur', async () => {
+  it('Draft from Meetings fills the description and saves only on blur-sm', async () => {
     render(<Both d={linked()} />);
     fireEvent.click(screen.getByRole('button', { name: 'Edit description' }));
     fireEvent.click(screen.getByRole('button', { name: 'Draft from Meetings' }));

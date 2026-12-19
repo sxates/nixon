@@ -68,7 +68,7 @@ export function EditableText({
             }
           }}
           className={cn(
-            'w-full resize-none overflow-hidden rounded-md border border-border bg-muted px-3 py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            'w-full resize-none overflow-hidden rounded-md border border-border bg-muted px-3 py-1 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
             textClassName,
           )}
           style={{ minWidth: '300px', minHeight: '40px' }}
@@ -80,7 +80,7 @@ export function EditableText({
   }
 
   const hoverButton =
-    'rounded-md p-1 opacity-0 transition-opacity duration-200 hover:bg-muted focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100';
+    'rounded-md p-1 opacity-0 transition-opacity duration-200 hover:bg-muted focus:outline-hidden focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100';
 
   return (
     <div className="group flex flex-1 items-center space-x-2">

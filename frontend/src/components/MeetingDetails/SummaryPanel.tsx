@@ -193,7 +193,7 @@ export function SummaryPanel({
                 : 'flex items-center justify-center w-full pt-0 gap-2'
             }
           >
-            <div className="flex-shrink-0">
+            <div className="shrink-0">
               <SummaryToolbar
                 modelConfig={modelConfig}
                 setModelConfig={setModelConfig}

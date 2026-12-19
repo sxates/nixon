@@ -19,7 +19,7 @@ describe('Panel', () => {
     expect(root).not.toHaveClass('px-4');
   });
 
-  it('dashed is a flat placeholder: dashed hairline, no shadow', () => {
+  it('dashed is a flat placeholder: dashed hairline, no shadow-sm', () => {
     const { container } = render(<Panel variant="dashed">empty</Panel>);
     const root = container.firstElementChild!;
     expect(root).toHaveClass('border-dashed');

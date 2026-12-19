@@ -105,7 +105,7 @@ export function MeetingTitleField({
       <DeckIcon
         icon={Pencil}
         size={16}
-        className="flex-shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+        className="shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
       />
     </Button>
   );

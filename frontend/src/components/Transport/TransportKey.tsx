@@ -28,8 +28,8 @@ const GLYPH: Record<TransportFn, React.ReactNode> = {
 const LIT_BAR: Record<TransportFn, string> = {
   // Lit bars: a bright core (white highlight over the token) plus a two-ring halo. The
   // original single 8px halo read as a dull dot in the panel — owner feedback for 0.1.0.
-  rec: 'bg-lamp-red [background-image:linear-gradient(rgba(255,255,255,0.45),rgba(255,255,255,0)_70%)] shadow-[0_0_0_1px_hsl(var(--lamp-red)/0.35),0_0_10px_1px_hsl(var(--lamp-red)/0.85),0_0_22px_4px_hsl(var(--lamp-red)/0.4)]',
-  hold: 'bg-lamp-amber [background-image:linear-gradient(rgba(255,255,255,0.45),rgba(255,255,255,0)_70%)] shadow-[0_0_0_1px_hsl(var(--lamp-amber)/0.35),0_0_10px_1px_hsl(var(--lamp-amber)/0.85),0_0_22px_4px_hsl(var(--lamp-amber)/0.4)]',
+  rec: 'bg-lamp-red bg-[linear-gradient(rgba(255,255,255,0.45),rgba(255,255,255,0)_70%)] shadow-[0_0_0_1px_hsl(var(--lamp-red)/0.35),0_0_10px_1px_hsl(var(--lamp-red)/0.85),0_0_22px_4px_hsl(var(--lamp-red)/0.4)]',
+  hold: 'bg-lamp-amber bg-[linear-gradient(rgba(255,255,255,0.45),rgba(255,255,255,0)_70%)] shadow-[0_0_0_1px_hsl(var(--lamp-amber)/0.35),0_0_10px_1px_hsl(var(--lamp-amber)/0.85),0_0_22px_4px_hsl(var(--lamp-amber)/0.4)]',
   stop: '',
 };
 
@@ -101,7 +101,7 @@ export function TransportKey({ fn, legend, lit = false, holding = false, disable
         faceLit ? LIT_FACE[fn] : 'bg-key',
         'shadow-[inset_0_1px_0_hsl(var(--bevel-hi)),inset_0_-1px_0_hsl(var(--bevel-lo)),0_1px_0_rgba(0,0,0,0.4)]',
         'transition-transform [transition-duration:60ms] [transition-timing-function:cubic-bezier(.2,0,0,1)] active:translate-y-px',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-panel',
+        'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-panel',
         lit && 'shadow-[inset_0_1px_0_hsl(var(--bevel-lo)),inset_0_-1px_0_hsl(var(--bevel-hi))]',
         // A lit key already communicates its state via its lit face, aria-pressed, and the
         // disabled attribute itself — dimming it too (REC's `lit` strictly implies `disabled`)

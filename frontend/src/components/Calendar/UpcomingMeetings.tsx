@@ -67,7 +67,7 @@ function MeetingRow({ meeting }: { meeting: UpcomingMeeting }) {
 
   return (
     <div className="flex items-center gap-3 rounded-lg border border-border bg-card px-4 py-3">
-      <div className="flex w-16 flex-shrink-0 flex-col">
+      <div className="flex w-16 shrink-0 flex-col">
         <span className="font-mono text-sm tabular-nums text-foreground">
           {validStart ? formatClockTime(start) : '--:--'}
         </span>
@@ -80,7 +80,7 @@ function MeetingRow({ meeting }: { meeting: UpcomingMeeting }) {
         <div className="truncate text-xs text-muted-foreground">{meeting.calendarName}</div>
       </div>
       {meeting.zoomUrl && (
-        <div className="flex flex-shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <Button variant="outline" size="sm" onClick={handleJoin}>
             Join
           </Button>

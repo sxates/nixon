@@ -178,7 +178,7 @@ export function MonthCalendar({
   const nav = (
     <DateNavigator
       label={monthLabel(year, monthIndex)}
-      labelClassName="min-w-[9.5rem]"
+      labelClassName="min-w-38"
       onPrev={() => step(-1)}
       onNext={() => step(1)}
       prevLabel="Previous month"
@@ -195,14 +195,14 @@ export function MonthCalendar({
       {hasSlot ? (
         <NavSlotPortal>{nav}</NavSlotPortal>
       ) : (
-        <div className="mb-3 flex flex-shrink-0 items-center justify-end gap-3">{nav}</div>
+        <div className="mb-3 flex shrink-0 items-center justify-end gap-3">{nav}</div>
       )}
 
       {error ? (
         <Callout tone="error">{error}</Callout>
       ) : (
         <>
-          <div className="grid flex-shrink-0 grid-cols-7 gap-px">
+          <div className="grid shrink-0 grid-cols-7 gap-px">
             {weekdayLabels().map((label) => (
               <div
                 key={label}
@@ -246,12 +246,12 @@ export function MonthCalendar({
                     // column instead.
                     'flex min-h-0 flex-col items-stretch justify-start overflow-hidden bg-background p-1.5 text-left',
                     'transition-colors hover:bg-accent/60',
-                    'focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                    'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
                     !cell.inMonth && 'bg-muted/30',
                     isSelected && 'bg-accent',
                   )}
                 >
-                  <span className="flex flex-shrink-0 items-center justify-between gap-1">
+                  <span className="flex shrink-0 items-center justify-between gap-1">
                     <span
                       className={cn(
                         'inline-flex h-5 min-w-5 items-center justify-center rounded-sm px-1 text-caption tabular-nums',
@@ -297,7 +297,7 @@ export function MonthCalendar({
 
       {selected && (
         // Capped so selecting a busy day cannot squeeze the grid away; scrolls instead.
-        <div className="mt-3 max-h-[32%] flex-shrink-0 overflow-y-auto">
+        <div className="mt-3 max-h-[32%] shrink-0 overflow-y-auto">
           <h3 className="u-section-label mb-1 px-1">
             {new Date(`${selectedDay}T12:00:00`).toLocaleDateString(undefined, {
               weekday: 'long',
@@ -337,7 +337,7 @@ export function MonthCalendar({
       )}
 
       {!isLoading && !error && !selected && byDay.size === 0 && (
-        <p className="flex-shrink-0 py-4 text-center text-sm text-muted-foreground">
+        <p className="shrink-0 py-4 text-center text-sm text-muted-foreground">
           {events ? 'No Meetings' : 'No recordings'} in {monthLabel(year, monthIndex)}.
         </p>
       )}

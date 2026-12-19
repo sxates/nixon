@@ -463,7 +463,7 @@ function AskPageContent() {
                 same area." The actions and the scope used to be on two separate rows with a
                 rule between them, which put Ask a long way from the thing it acts on. */}
             <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-              <div className="flex flex-shrink-0 items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 {/* 32px keys (`sm`) like the scope controls on the right; the question
                     field above is the one 36px control (28/32/36, docs/design-system.md). */}
                 <Button variant="brand" size="sm" onClick={() => void startRun()} disabled={!canAsk}>
@@ -519,7 +519,7 @@ function AskPageContent() {
                       size="sm"
                       aria-label="Filter by the Meetings someone was in"
                       title="Answer from Meetings this Person was in — on the invite or actually speaking. It does not narrow the answer to their lines."
-                      className="max-w-[15rem] gap-1.5"
+                      className="max-w-60 gap-1.5"
                     >
                       <span className="truncate">{personLabel}</span>
                       <DeckIcon icon={ChevronDown} size={12} className="text-muted-foreground" />
@@ -610,7 +610,7 @@ function AskPageContent() {
               <button // ui-gate: allow disclosure toggle drawn as the engraved section label, not a control-shaped Button
                 type="button"
                 onClick={() => setHistoryOpen((v) => !v)}
-                className="u-section-label mb-2 flex items-center gap-1.5 rounded-sm transition-colors hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="u-section-label mb-2 flex items-center gap-1.5 rounded-sm transition-colors hover:text-foreground focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                 aria-expanded={historyOpen}
               >
                 <DeckIcon icon={historyOpen ? ChevronDown : ChevronRight} size={12} />
@@ -633,13 +633,13 @@ function AskPageContent() {
                             onClick={() => toggleHistoryEntry(entry)}
                             aria-expanded={open}
                             title={open ? 'Collapse this answer' : 'Show this answer'}
-                            className="flex min-w-0 flex-1 items-baseline gap-2 rounded-md py-1 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="flex min-w-0 flex-1 items-baseline gap-2 rounded-md py-1 text-left focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             <DeckIcon
                               icon={ChevronRight}
                               size={12}
                               className={cn(
-                                'flex-shrink-0 self-center text-muted-foreground transition-transform',
+                                'shrink-0 self-center text-muted-foreground transition-transform',
                                 open && 'rotate-90',
                               )}
                             />
@@ -651,7 +651,7 @@ function AskPageContent() {
                             >
                               {entry.question}
                             </span>
-                            {date && <span className="u-row-meta flex-shrink-0">{date}</span>}
+                            {date && <span className="u-row-meta shrink-0">{date}</span>}
                           </button>
                           <IconButton
                             variant="ghost"

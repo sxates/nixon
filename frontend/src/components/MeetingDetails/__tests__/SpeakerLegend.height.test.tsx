@@ -45,7 +45,7 @@ beforeEach(() => {
 });
 
 describe('SpeakerLegend — channel strip scroll cap (specs/0061 W4 part B)', () => {
-  it('caps the scroll container at max-h-[15rem] so six rows fit without scrolling', () => {
+  it('caps the scroll container at max-h-60 so six rows fit without scrolling', () => {
     const speakers = [
       speaker('local', 'You', true),
       speaker('spk_1', 'Speaker 2'),
@@ -60,7 +60,7 @@ describe('SpeakerLegend — channel strip scroll cap (specs/0061 W4 part B)', ()
 
     const scrollContainer = container.querySelector('.overflow-y-auto');
     expect(scrollContainer).not.toBeNull();
-    expect(scrollContainer).toHaveClass('max-h-[15rem]');
+    expect(scrollContainer).toHaveClass('max-h-60');
     expect(scrollContainer?.className).not.toMatch(/max-h-32\b/);
   });
 });

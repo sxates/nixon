@@ -393,7 +393,7 @@ export function PrepPanel({
                       type="button"
                       onClick={() => openMeeting(s.meetingId)}
                       title="Open this Meeting"
-                      className="inline-flex items-baseline gap-1 rounded-md font-semibold text-muted-foreground transition-colors hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="inline-flex items-baseline gap-1 rounded-md font-semibold text-muted-foreground transition-colors hover:text-brand focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {s.title?.trim() || 'Untitled Meeting'}
                       {formatMeetingDate(s.createdAt) && (

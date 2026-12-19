@@ -49,7 +49,7 @@ export function OnboardingContainer({
       <div className={cn('w-full max-w-2xl h-full max-h-screen flex flex-col px-6 py-6', className)}>
         {/* Progress Indicator with Navigation - Fixed */}
         {step && !hideProgress && (
-          <div className="mb-2 relative flex-shrink-0">
+          <div className="mb-2 relative shrink-0">
             {/* Navigation Buttons */}
             {showNavigation && (
               <div className="absolute top-1/2 -translate-y-1/2 left-0 right-0 flex justify-between pointer-events-none">
@@ -79,7 +79,7 @@ export function OnboardingContainer({
         )}
 
         {/* Header - Fixed */}
-        <div className="mb-4 text-center space-y-3 flex-shrink-0">
+        <div className="mb-4 text-center space-y-3 shrink-0">
           <h1 className="font-display text-display font-semibold text-foreground animate-fade-in">{title}</h1>
           {description && (
             <p className="text-base text-muted-foreground max-w-md mx-auto animate-fade-in">

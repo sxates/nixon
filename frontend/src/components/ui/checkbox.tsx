@@ -80,8 +80,8 @@ export const Checkbox = React.forwardRef<HTMLButtonElement, CheckboxProps>(funct
         onKeyDown?.(e);
       }}
       className={cn(
-        'peer inline-flex flex-shrink-0 items-center justify-center rounded-sm border transition-[color,background-color,border-color,opacity]',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'peer inline-flex shrink-0 items-center justify-center rounded-sm border transition-[color,background-color,border-color,opacity]',
+        'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
         'disabled:cursor-not-allowed disabled:opacity-50',
         checked
           ? 'border-brand bg-brand text-brand-foreground'
@@ -101,7 +101,7 @@ export const Checkbox = React.forwardRef<HTMLButtonElement, CheckboxProps>(funct
   return (
     <label
       className={cn(
-        'flex w-fit min-w-0 max-w-full cursor-pointer items-center gap-2 text-sm text-foreground has-[:disabled]:cursor-not-allowed',
+        'flex w-fit min-w-0 max-w-full cursor-pointer items-center gap-2 text-sm text-foreground has-disabled:cursor-not-allowed',
         labelClassName,
       )}
     >

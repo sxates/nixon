@@ -57,7 +57,7 @@ export function PageHeader({ title, subtitle, back, actions, width = 'none', cla
     <>
       {/* `flex-1`, not just `min-w-0`: without it this box takes its content width and
           then shrinks, so a two-word name wraps while the rest of the row sits empty
-          (owner report on the person page, specs/0067). Actions stay `flex-shrink-0`, so
+          (owner report on the person page, specs/0067). Actions stay `shrink-0`, so
           the title claims the free space and wraps only when there genuinely is none. */}
       <div className="flex min-w-0 flex-1 items-start gap-2">
         {back ? (
@@ -86,7 +86,7 @@ export function PageHeader({ title, subtitle, back, actions, width = 'none', cla
       {/* A ghost icon key here (the page's overflow `…`) takes the back key's ink, not the
           muted toolbar ink, so the header's keys don't read as disabled. */}
       {actions ? (
-        <div className="flex flex-shrink-0 items-center gap-2.5 [&_[data-variant=ghost]]:text-foreground/80 [&_[data-variant=ghost]:hover]:text-foreground">
+        <div className="flex shrink-0 items-center gap-2.5 **:data-[variant=ghost]:text-foreground/80 [&_[data-variant=ghost]:hover]:text-foreground">
           {actions}
         </div>
       ) : null}
@@ -94,11 +94,11 @@ export function PageHeader({ title, subtitle, back, actions, width = 'none', cla
   );
   if (width === 'none') {
     return (
-      <header className={cn('flex-shrink-0 pb-4 pt-7', row, PAGE_GUTTER, className)}>{content}</header>
+      <header className={cn('shrink-0 pb-4 pt-7', row, PAGE_GUTTER, className)}>{content}</header>
     );
   }
   return (
-    <header className={cn('flex-shrink-0 pb-4 pt-7', PAGE_GUTTER, className)}>
+    <header className={cn('shrink-0 pb-4 pt-7', PAGE_GUTTER, className)}>
       <div className={cn('mx-auto w-full', row, COLUMN[width])}>{content}</div>
     </header>
   );

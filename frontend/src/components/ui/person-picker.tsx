@@ -51,7 +51,7 @@ export function PersonOption({
       aria-pressed={selected || undefined}
       className={cn(
         'flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-xs transition-colors',
-        'hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'hover:bg-muted focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
         'disabled:pointer-events-none disabled:opacity-50',
         selected && 'bg-brand-wash',
         className,

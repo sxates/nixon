@@ -103,7 +103,7 @@ export function TopicHeader({ detail, onChanged }: TopicHeaderProps) {
         aria-pressed={starred}
         onClick={() => void toggleStar()}
         // The gold goes on the glyph, not the button: PageHeader's actions slot recolours
-        // every ghost button (`[&_[data-variant=ghost]]:text-foreground/80`), which beats a
+        // every ghost button (`**:data-[variant=ghost]:text-foreground/80`), which beats a
         // class on the button itself.
         icon={<DeckIcon icon={Star} size={14} className={starred ? 'fill-current text-star' : undefined} />}
       />

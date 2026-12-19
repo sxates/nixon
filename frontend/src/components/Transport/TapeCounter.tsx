@@ -18,10 +18,10 @@ type Size = 'sm' | 'xs';
 type Tone = 'normal' | 'amber' | 'dim';
 
 const WELL: Record<Size, string> = {
-  sm: 'w-3 h-[18px] text-[13px]', // ui-gate: allow odometer figure sized to its counter well (hardware part, no line-height)
-  xs: 'w-2.5 h-[15px] text-[11px]', // ui-gate: allow odometer figure sized to its counter well (hardware part, no line-height)
+  sm: 'w-3 h-[18px] text-meta', // ui-gate: allow odometer figure sized to its counter well (hardware part, no line-height)
+  xs: 'w-2.5 h-[15px] text-caption', // ui-gate: allow odometer figure sized to its counter well (hardware part, no line-height)
 };
-const COLON: Record<Size, string> = { sm: 'text-[12px]', xs: 'text-[10px]' }; // ui-gate: allow counter colon matched to the odometer figures
+const COLON: Record<Size, string> = { sm: 'text-[12px]', xs: 'text-label' }; // ui-gate: allow counter colon matched to the odometer figures
 const TONE: Record<Tone, string> = {
   normal: 'text-foreground',
   amber: 'text-brand',

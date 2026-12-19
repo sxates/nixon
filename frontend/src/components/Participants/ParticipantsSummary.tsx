@@ -79,7 +79,7 @@ export function ParticipantsSummary({
       <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
         {participantSummaryText(participants)}
       </span>
-      <span className="flex-shrink-0 text-xs font-medium text-muted-foreground">Show all</span>
+      <span className="shrink-0 text-xs font-medium text-muted-foreground">Show all</span>
     </Button>
   );
 }

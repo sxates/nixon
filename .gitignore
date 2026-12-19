@@ -102,3 +102,6 @@ private/
 
 # screenshot pipeline diff sheet (local artefact, specs/0060)
 docs/screenshots/diff/
+
+# Written (and re-written) by `next dev` since Next 16; agent guidance lives in CLAUDE.md (specs/0095).
+frontend/AGENTS.md

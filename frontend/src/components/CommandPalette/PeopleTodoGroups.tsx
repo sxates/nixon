@@ -90,7 +90,7 @@ export function PeopleGroup({ people, onOpen }: { people: Person[]; onOpen: (id:
             <Users />
             <span className="min-w-0 flex-1 truncate">{p.displayName}</span>
             {p.role && (
-              <span className="ml-auto max-w-[40%] flex-shrink-0 truncate text-xs text-muted-foreground">
+              <span className="ml-auto max-w-[40%] shrink-0 truncate text-xs text-muted-foreground">
                 {p.role}
               </span>
             )}

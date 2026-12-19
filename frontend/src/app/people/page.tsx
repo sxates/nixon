@@ -242,7 +242,7 @@ export default function PeoplePage() {
         }
         actions={
           hasPeople ? (
-            <Button variant="brand" onClick={handleAdd} className="flex-shrink-0">
+            <Button variant="brand" onClick={handleAdd} className="shrink-0">
               Add Person
             </Button>
           ) : undefined
@@ -250,7 +250,7 @@ export default function PeoplePage() {
       />
 
       {hasPeople && (
-        <div className={cn('flex-shrink-0 pb-3', PAGE_GUTTER)}>
+        <div className={cn('shrink-0 pb-3', PAGE_GUTTER)}>
           <div className={cn('relative mx-auto', PAGE_CONTENT_WIDTH)}>
             <DeckIcon
               icon={Search}

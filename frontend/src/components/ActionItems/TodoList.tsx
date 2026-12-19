@@ -154,7 +154,7 @@ export function TodoList({
   return (
     <div
       ref={listRef}
-      className={cn('group/list px-1 focus:outline-none', className)}
+      className={cn('group/list px-1 focus:outline-hidden', className)}
       role="listbox"
       aria-label={ariaLabel}
       tabIndex={0}

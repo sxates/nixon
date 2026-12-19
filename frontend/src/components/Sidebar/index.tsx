@@ -130,14 +130,14 @@ const Sidebar: React.FC = () => {
             "Collapse sidebar" fails WCAG 2.5.3 Label in Name, and clicking a logo should not
             collapse the panel. The toggle keeps the shared icon column, so the glyph still sits
             at the same x in both states. */}
-        <div data-sidebar-row className={cn(SIDEBAR_ROW, 'mt-2 flex-shrink-0')}>
+        <div data-sidebar-row className={cn(SIDEBAR_ROW, 'mt-2 shrink-0')}>
           <button // ui-gate: allow rail toggle fills the 64px icon column at the 40px row height; IconButton is 28/32px
             type="button"
             onClick={toggleCollapse}
             aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-expanded={!isCollapsed}
-            className="flex h-10 flex-none items-center text-engrave transition-colors hover:bg-key hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex h-10 flex-none items-center text-engrave transition-colors hover:bg-key hover:text-foreground focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
             <IconSlot name="menu">
               <DeckIcon icon={Menu} size={18} />
@@ -168,7 +168,7 @@ const Sidebar: React.FC = () => {
           <TopicsNav collapsed={isCollapsed} />
         </nav>
 
-        <div className="flex-shrink-0 py-2">
+        <div className="shrink-0 py-2">
           <UpdateRow collapsed={isCollapsed} />
           <NavRow
             slot="settings"

@@ -20,7 +20,7 @@ describe('Label', () => {
 });
 
 describe('Input / Textarea focus', () => {
-  it('use the 2px focus ring like every other control', () => {
+  it('use the 2px focus ring-3 like every other control', () => {
     render(
       <>
         <Input aria-label="Name" />

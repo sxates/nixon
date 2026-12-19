@@ -78,7 +78,7 @@ function ThemedToaster({ offset }: { offset?: { bottom: string } }) {
       theme={resolved}
       offset={offset}
       mobileOffset={offset}
-      toastOptions={{ classNames: { toast: 'rounded-lg shadow-sm font-sans' } }}
+      toastOptions={{ classNames: { toast: 'rounded-lg shadow-xs font-sans' } }}
     />
   )
 }

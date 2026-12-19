@@ -254,7 +254,7 @@ export function TranscriptPanel({
       {/* Persistent backpressure hint: the transcript has gaps — one banner with a running
           count instead of a toast per event. Just above the transcription bar it is about. */}
       {gapMessage && (
-        <div className="flex-shrink-0 border-t border-border bg-card px-5 py-2">
+        <div className="shrink-0 border-t border-border bg-card px-5 py-2">
           <Callout tone="warn" role="status" size="compact">
             {gapMessage}
           </Callout>
@@ -269,7 +269,7 @@ export function TranscriptPanel({
         <div
           data-testid="transcript-status-strip"
           className={cn(
-            'grid flex-shrink-0 grid-cols-3 items-center gap-3 border-t border-border bg-card px-5 py-1.5',
+            'grid shrink-0 grid-cols-3 items-center gap-3 border-t border-border bg-card px-5 py-1.5',
             RECORD_STRIP_HEIGHT,
           )}
         >

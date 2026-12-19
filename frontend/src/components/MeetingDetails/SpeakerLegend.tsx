@@ -227,7 +227,7 @@ export function SpeakerLegend({
           off-screen; chip popovers/menus use Radix portals, so the overflow
           doesn't clip them. The name cell is the unchanged SpeakerChip. */}
       {showChips && (
-        <div className="max-h-[15rem] overflow-y-auto pr-1">
+        <div className="max-h-60 overflow-y-auto pr-1">
           <ChannelStrip
             rows={rows}
             selectedKey={selectedSpeakerKey}
@@ -427,7 +427,7 @@ function SpeakerChip({
           <button // ui-gate: allow inline speaker-name text trigger for the rename popover: coloured text with a hover pencil, not Button chrome
             type="button"
             className={cn(
-              'flex min-w-0 items-center gap-1 rounded-md px-1 py-0.5 font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              'flex min-w-0 items-center gap-1 rounded-md px-1 py-0.5 font-medium hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
               speakerColorClass(speaker.speakerKey),
             )}
             title="Rename speaker"
@@ -436,7 +436,7 @@ function SpeakerChip({
             <DeckIcon
               icon={Pencil}
               size={12}
-              className="flex-none text-muted-foreground opacity-0 transition-opacity group-hover/chip:opacity-100 group-has-[:focus-visible]/chip:opacity-100"
+              className="flex-none text-muted-foreground opacity-0 transition-opacity group-hover/chip:opacity-100 group-has-focus-visible/chip:opacity-100"
             />
           </button>
         </PopoverTrigger>
@@ -589,7 +589,7 @@ function SpeakerChip({
                 <button // ui-gate: allow text half of the brand suggestion chip; Button chrome would double the chip's own border
                   type="button"
                   onClick={() => void acceptCrossMeetingSuggestion()}
-                  className="flex items-center gap-1 rounded-sm px-1 py-0.5 font-medium hover:bg-brand-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex items-center gap-1 rounded-sm px-1 py-0.5 font-medium hover:bg-brand-wash focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <DeckIcon icon={Sparkles} size={12} className="flex-none" />
                   <span className="truncate">

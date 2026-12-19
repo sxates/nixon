@@ -311,7 +311,7 @@ export function TodoListRow({
               }}
               title={selected ? 'Click to edit' : undefined}
               className={cn(
-                'cursor-text rounded-sm text-left text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                'cursor-text rounded-sm text-left text-foreground focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
                 completed && 'text-muted-foreground line-through',
               )}
             >

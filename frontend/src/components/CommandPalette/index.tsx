@@ -334,7 +334,7 @@ export default function CommandPalette() {
             <FolderKanban />
             <span className="min-w-0 flex-1 truncate">{t.name}</span>
             {t.status === 'closed' && (
-              <span className="ml-auto flex-shrink-0 text-xs text-muted-foreground">Archived</span>
+              <span className="ml-auto shrink-0 text-xs text-muted-foreground">Archived</span>
             )}
           </CommandItem>
         ))}
@@ -428,7 +428,7 @@ export default function CommandPalette() {
                     <Calendar />
                     <span className="min-w-0 flex-1 truncate">{title}</span>
                     {date && (
-                      <span className="ml-auto flex-shrink-0 text-xs text-muted-foreground">
+                      <span className="ml-auto shrink-0 text-xs text-muted-foreground">
                         {date}
                       </span>
                     )}
@@ -463,7 +463,7 @@ export default function CommandPalette() {
                       <div className="flex items-baseline gap-2">
                         <span className="min-w-0 flex-1 truncate">{title}</span>
                         {date && (
-                          <span className="ml-auto flex-shrink-0 text-xs text-muted-foreground">
+                          <span className="ml-auto shrink-0 text-xs text-muted-foreground">
                             {date}
                           </span>
                         )}

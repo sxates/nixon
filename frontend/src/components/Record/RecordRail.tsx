@@ -135,7 +135,7 @@ export function RecordRail({ meetingId, view = 'transcript', topBar }: RecordRai
           on the panels' gutter line. My Notes / Agenda: the page's meeting bar. Both occupy the
           same slot, so nothing below shifts. */}
       {mainColumn ? (
-        <div data-testid="record-rail-strip" className="flex-shrink-0">
+        <div data-testid="record-rail-strip" className="shrink-0">
           {topBar}
         </div>
       ) : (
@@ -143,11 +143,11 @@ export function RecordRail({ meetingId, view = 'transcript', topBar }: RecordRai
           value={effectiveTab}
           onValueChange={(value) => setActiveTab(value as RecordTabKey)}
           data-testid="record-rail-strip"
-          className={cn('flex flex-shrink-0 items-stretch gap-3 border-b border-border bg-background pl-2 pr-5', RECORD_STRIP_HEIGHT)}
+          className={cn('flex shrink-0 items-stretch gap-3 border-b border-border bg-background pl-2 pr-5', RECORD_STRIP_HEIGHT)}
         >
           <TabsList
             aria-label="Recording side panel"
-            className="flex-shrink-0 items-end border-b-0"
+            className="shrink-0 items-end border-b-0"
           >
             {tabs.map(({ key, label }, index) => (
               <TabsTrigger

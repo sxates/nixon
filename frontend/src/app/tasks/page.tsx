@@ -374,7 +374,7 @@ function TasksPageContent() {
       />
 
       <Tabs value={tab} onValueChange={changeTab} className="flex min-h-0 flex-1 flex-col">
-        <div className={cn('flex-shrink-0', PAGE_GUTTER)}>
+        <div className={cn('shrink-0', PAGE_GUTTER)}>
           <TabsList className={cn('mx-auto w-full', PAGE_CONTENT_WIDTH)}>
             <TabsTrigger value="todo">To-Do</TabsTrigger>
             <TabsTrigger value="inbox" badge={views.inboxCount > 0 ? views.inboxCount : undefined}>

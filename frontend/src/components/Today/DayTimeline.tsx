@@ -73,7 +73,7 @@ export function DayTimeline({
   return (
     <div className="relative flex" style={{ height }}>
       {/* Hour gridlines + labels */}
-      <div className="relative flex-shrink-0" style={{ width: GUTTER_PX }}>
+      <div className="relative shrink-0" style={{ width: GUTTER_PX }}>
         {hours.map((h) => (
           /* Engraved hour stamp + a 1px tick running into the grid — the ruled edge of
              a transport log, not a floating caption (specs/0057 Task 6). */
@@ -107,7 +107,7 @@ export function DayTimeline({
             style={{ top: nowTop }}
             aria-hidden="true"
           >
-            <span className="-ml-[3px] h-1.5 w-1.5 flex-shrink-0 bg-brand" />
+            <span className="ml-[-3px] h-1.5 w-1.5 shrink-0 bg-brand" />
             <span className="h-[1.5px] flex-1 bg-brand" />
             <span className="ml-1.5 font-narrow text-label tabular-nums text-brand">
               {nowLabel}

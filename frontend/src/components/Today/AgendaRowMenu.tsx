@@ -87,7 +87,7 @@ export function AgendaRowMenu({
     <span
       onClick={(e) => e.stopPropagation()}
       onKeyDown={(e) => e.stopPropagation()}
-      className="flex-shrink-0"
+      className="shrink-0"
     >
       <DropdownMenu>
         <DropdownMenuTrigger asChild>

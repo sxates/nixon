@@ -109,8 +109,8 @@ export function TransportStatus({ phase, elapsedSeconds }: { phase: TransportPha
             // flex-1 so the title takes the slack and truncates predictably; the
             // instruments sit before it and cannot be moved by its length (specs/0064 W6).
             'flex min-w-0 flex-1 flex-col items-start rounded-md text-left leading-tight',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-panel',
-            'hover:[&>span:first-child]:text-brand',
+            'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-panel',
+            '[&>span:first-child]:hover:text-brand',
           )}
         >
           <span className="max-w-full truncate text-xs font-semibold text-foreground transition-colors [transition-duration:120ms]">

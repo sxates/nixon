@@ -57,7 +57,7 @@ export function UpdateRow({ collapsed = false }: { collapsed?: boolean }) {
             title={line}
             aria-label={`Update status — ${line}`}
             data-sidebar-row
-            className={cn(SIDEBAR_ROW, 'transition-colors hover:bg-key focus:outline-none focus-visible:ring-2 focus-visible:ring-ring')}
+            className={cn(SIDEBAR_ROW, 'transition-colors hover:bg-key focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring')}
           >
             <IconSlot name="update">
               <UpdateGlyph ready={ready} />

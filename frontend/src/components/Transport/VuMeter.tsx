@@ -126,7 +126,7 @@ export function VuMeter({
           {/* The drawing is 180×78; the viewBox pads it (10 each side, 7 on top, 2 below) so
               the scale and labels sit inside the bezel rather than against it (owner
               feedback 2026-09-23). 200×87 keeps the drawing's aspect to within 0.4%. */}
-          <svg viewBox="-10 -7 200 87" className="relative z-[1] block h-full w-full">
+          <svg viewBox="-10 -7 200 87" className="relative z-1 block h-full w-full">
             <path d="M30.3 44.9 A78 78 0 0 1 119.2 22.7" className="stroke-engrave" strokeWidth="1" fill="none" />
             <path d="M119.2 22.7 A78 78 0 0 1 149.7 44.9" className="stroke-meter-over" strokeWidth="2.5" fill="none" />
             <g className="stroke-engrave" strokeWidth="1">

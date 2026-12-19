@@ -151,7 +151,7 @@ export function MiniCalendar({ value, onSelect, today: todayProp, className }: M
                     onFocus={() => setFocused(d)}
                     className={cn(
                       'flex h-8 w-8 items-center justify-center rounded-md text-xs tabular-nums transition-colors',
-                      'focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
                       isSelected
                         ? 'bg-brand font-semibold text-brand-foreground'
                         : cn(

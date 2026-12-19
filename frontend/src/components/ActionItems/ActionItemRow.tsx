@@ -166,7 +166,7 @@ export function ActionItemRow({
               onClick={() => (onOpen ? onOpen(item) : startEdit())}
               title={onOpen ? 'Open this item' : 'Edit description'}
               className={cn(
-                'min-w-0 flex-1 rounded-md px-0.5 text-left text-sm leading-snug text-foreground hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                'min-w-0 flex-1 rounded-md px-0.5 text-left text-sm leading-snug text-foreground hover:underline focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
                 completed && 'text-muted-foreground line-through',
                 dismissed && 'text-muted-foreground',
               )}

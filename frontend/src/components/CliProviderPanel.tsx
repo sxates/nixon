@@ -118,7 +118,7 @@ export function CliProviderSelectItems() {
   const { statuses } = useCliStatuses();
   const claude = statuses?.find((s) => s.id === 'claude-code');
   const itemClass =
-    'relative flex w-full cursor-default select-none items-center justify-between gap-3 rounded-sm py-1.5 pl-2 pr-8 text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50';
+    'relative flex w-full cursor-default select-none items-center justify-between gap-3 rounded-sm py-1.5 pl-2 pr-8 text-sm outline-hidden focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50';
   return (
     <SelectGroup>
       <SelectLabel>Your AI subscription</SelectLabel>

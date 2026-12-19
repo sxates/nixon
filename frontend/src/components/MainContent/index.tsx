@@ -14,7 +14,7 @@ const MainContent: React.FC<MainContentProps> = ({ children }) => {
 
   return (
     <main
-      className={`min-w-0 flex-1 pb-[var(--rail-h)] transition-all duration-300 ${
+      className={`min-w-0 flex-1 pb-(--rail-h) transition-all duration-300 ${
         isContentInsetCollapsed ? 'ml-16' : 'ml-64'
       }`}
     >
