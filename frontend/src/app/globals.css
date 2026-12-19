@@ -1,4 +1,7 @@
 @import 'tailwindcss';
+/* animate-in/out, fade-*, zoom-*, slide-in-from-* (Radix open/close), replacing the v3
+   tailwindcss-animate plugin (specs/0095). */
+@import 'tw-animate-css';
 /* Tailwind 4 (specs/0095): the theme tokens stay in tailwind.config.js (also read by
    lib/utils.ts, summary-heading-scale.test.ts and the token gate), loaded here. */
 @config '../../tailwind.config.js';
