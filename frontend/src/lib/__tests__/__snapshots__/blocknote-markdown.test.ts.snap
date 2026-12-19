@@ -1,0 +1,18 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`BlockNote markdown round trip (real editor) > keeps headings, lists, marks and links through markdown → blocks → markdown 1`] = `
+"# Key decisions
+
+* Ship the **firmware freeze** on Friday
+
+* Move the *buffer* change to Q1
+
+## Next steps
+
+1. Book the room
+
+2. Send the deck to [Alice](https://example.com/alice)
+
+A closing paragraph with \`inline code\`.
+"
+`;

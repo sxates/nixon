@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { PNG } from 'pngjs';
 import { diffPng } from '../../scripts/shots/diff.mjs';
 
-function solid(w, h, rgb) { const p = new PNG({ width: w, height: h }); for (let i = 0; i < w * h; i++) { p.data[i*4] = rgb[0]; p.data[i*4+1] = rgb[1]; p.data[i*4+2] = rgb[2]; p.data[i*4+3] = 255; } return PNG.sync.write(p); }
+function solid(w: number, h: number, rgb: [number, number, number]) { const p = new PNG({ width: w, height: h }); for (let i = 0; i < w * h; i++) { p.data[i*4] = rgb[0]; p.data[i*4+1] = rgb[1]; p.data[i*4+2] = rgb[2]; p.data[i*4+3] = 255; } return PNG.sync.write(p); }
 
 describe('diffPng', () => {
   it('reports zero changes for identical images', () => {

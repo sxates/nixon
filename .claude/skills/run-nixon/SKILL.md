@@ -40,7 +40,7 @@ pnpm install              # if it errors ERR_PNPM_IGNORED_BUILDS, approve esbuil
 **1. Start the dev server** (from `frontend/`). The app's default port 3118 is often
 already taken; use an isolated port so you're driving *your* code:
 ```bash
-cd frontend && pnpm exec next dev -p 3119
+cd frontend && pnpm exec next dev --webpack -p 3119
 ```
 Wait for `✓ Compiled` / a `200` on `http://localhost:3119/`.
 

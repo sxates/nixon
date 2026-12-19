@@ -27,12 +27,12 @@ function args() {
 // add`, which renders HEAD and would silently ignore uncommitted changes) into a scratch
 // dir, symlinks node_modules in (no reinstall), and builds there.
 function buildExport({ isolatedBuild }) {
-  if (!isolatedBuild) { execSync('./node_modules/.bin/next build', { cwd: frontend, stdio: 'inherit' }); return join(frontend, 'out'); }
+  if (!isolatedBuild) { execSync('./node_modules/.bin/next build --webpack', { cwd: frontend, stdio: 'inherit' }); return join(frontend, 'out'); }
   const tmp = execSync('mktemp -d').toString().trim();
   const dest = join(tmp, 'frontend');
   execSync(`rsync -a --exclude .git --exclude node_modules --exclude .next --exclude out --exclude target "${frontend}/" "${dest}/"`, { stdio: 'inherit' });
   execSync(`ln -s "${frontend}/node_modules" "${dest}/node_modules"`);
-  execSync('./node_modules/.bin/next build', { cwd: dest, stdio: 'inherit' });
+  execSync('./node_modules/.bin/next build --webpack', { cwd: dest, stdio: 'inherit' });
   process.on('exit', () => { try { execSync(`rm -rf "${tmp}"`); } catch {} });
   return join(dest, 'out');
 }
