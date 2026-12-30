@@ -44,7 +44,9 @@ import {
 } from './ParticipantsSummary';
 import { splitForDisplay } from '@/lib/list-overflow';
 import { filterPeople } from '@/lib/people-filter';
+import { GOOGLE_CALENDAR_SYNCED_EVENT } from '@/lib/googleCalendar';
 import { MEETING_PARTICIPANTS_CHANGED_EVENT } from '@/lib/participants-events';
+import { safeListen } from '@/lib/safe-listen';
 import { cn } from '@/lib/utils';
 import type {
   MeetingAttendee,
@@ -179,6 +181,16 @@ export function ParticipantsPanel({
   useEffect(() => {
     void loadDistributionLists();
   }, [loadDistributionLists]);
+
+  // Group members, names and photos arrive from Google after the page has loaded.
+  useEffect(
+    () =>
+      safeListen(GOOGLE_CALENDAR_SYNCED_EVENT, () => {
+        void loadParticipants();
+        void loadDistributionLists();
+      }),
+    [loadParticipants, loadDistributionLists],
+  );
 
   // Emails of speakers who actually spoke — drives the read-only "spoke" badge.
   const spokeEmails = useMemo(

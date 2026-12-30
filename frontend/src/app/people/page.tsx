@@ -19,6 +19,8 @@ import { PersonFormDialog } from '@/components/People/PersonFormDialog';
 import { VoiceprintSamplesDialog } from '@/components/People/VoiceprintSamplesDialog';
 import { ForgetPersonDialog } from './ForgetPersonDialog';
 import type { Person } from '@/types';
+import { GOOGLE_CALENDAR_SYNCED_EVENT } from '@/lib/googleCalendar';
+import { safeListen } from '@/lib/safe-listen';
 import { filterPeople } from '@/lib/people-filter';
 import { avatarColorClass } from '@/lib/avatar-colors';
 import { PageHeader } from '@/components/ui/page-header';
@@ -192,6 +194,9 @@ export default function PeoplePage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // Names and photos arrive from Google after the page has loaded.
+  useEffect(() => safeListen(GOOGLE_CALENDAR_SYNCED_EVENT, () => void load()), [load]);
 
   const handleAdd = useCallback(() => {
     setPersonToEdit(null);

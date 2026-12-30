@@ -207,21 +207,18 @@ async fn finish_connect<R: Runtime>(
         );
     }
 
+    // Best-effort capability probe (specs/0038 WS3): a granted scope is NOT
+    // access, so ask what the org actually allows (DL expansion / photos) and
+    // cache the flags. BEFORE the initial sync, because that sync's enrichment
+    // reads them: probing afterwards left a new connection without group members,
+    // names or photos until a later sync. Bounded and non-fatal.
+    capabilities::probe_bounded(app).await;
+
     // Initial sync (spec 0032): populate the cache right away. Best-effort —
     // a transient failure must not undo a successful connect; the staleness
     // triggers and the 10-minute timer will fill the cache shortly.
     // `sync_all` logs its own outcome line, including any error.
     let _ = sync::sync_all(app, SyncTrigger::Connect).await;
-
-    // Best-effort capability probe (specs/0038 WS3): a granted scope is NOT
-    // access, so probe once what the org actually allows (DL expansion / photos)
-    // and cache the flags. Spawned so it never delays the connect return, and
-    // fully non-fatal — a probe failure can't undo a successful connect. Runs
-    // after the initial sync so it can probe on a real DL attendee if present.
-    let probe_app = app.clone();
-    tauri::async_runtime::spawn(async move {
-        capabilities::probe_and_store(&probe_app).await;
-    });
 
     Ok(email)
 }
@@ -333,10 +330,12 @@ pub async fn api_google_calendar_set_calendars_selected<R: Runtime>(
 /// Manual "Sync now" — forces a pass regardless of staleness, waiting (bounded)
 /// for an in-flight one. The outcome says what actually happened (specs/0074
 /// W1): `alreadyRunning`, `authRequired` etc. are never reported as synced.
+/// Rechecks refused capabilities first, so an admin's change shows right away.
 #[tauri::command]
 pub async fn api_google_calendar_sync_now<R: Runtime>(
     app: AppHandle<R>,
 ) -> Result<SyncOutcome, String> {
+    capabilities::recheck_if_not_all_on(&app).await;
     sync::sync_all(&app, SyncTrigger::Manual)
         .await
         .map_err(|e| format!("Google Calendar sync failed: {e}"))

@@ -148,15 +148,36 @@ impl GoogleCalendarRepository {
         .await
     }
 
-    /// Every cached event's raw `attendees_json` (specs/0038 WS3 — the
-    /// photo-fetch pass's work list). The cache is already window-bounded, so
-    /// this is exactly the in-window attendee set worth a directory-photo look.
-    pub async fn all_attendees_json(pool: &SqlitePool) -> Result<Vec<String>, SqlxError> {
-        let rows =
-            sqlx::query_scalar::<_, String>("SELECT attendees_json FROM google_calendar_events")
-                .fetch_all(pool)
-                .await?;
-        Ok(rows)
+    /// Every cached event's `(id, attendees_json)` (specs/0038 WS3 — the
+    /// directory pass's work list). The cache is already window-bounded, so
+    /// this is exactly the in-window attendee set worth a directory look.
+    pub async fn all_attendees_json(
+        pool: &SqlitePool,
+    ) -> Result<Vec<(String, String)>, SqlxError> {
+        sqlx::query_as("SELECT id, attendees_json FROM google_calendar_events")
+            .fetch_all(pool)
+            .await
+    }
+
+    /// Replace one event's `attendees_json` only if it still holds `old`, so a
+    /// slow enrichment pass can't undo what a newer sync wrote. Returns whether
+    /// the row was updated.
+    pub async fn replace_attendees_json_if_unchanged(
+        pool: &SqlitePool,
+        id: &str,
+        old: &str,
+        new: &str,
+    ) -> Result<bool, SqlxError> {
+        let done = sqlx::query(
+            "UPDATE google_calendar_events SET attendees_json = ?
+             WHERE id = ? AND attendees_json = ?",
+        )
+        .bind(new)
+        .bind(id)
+        .bind(old)
+        .execute(pool)
+        .await?;
+        Ok(done.rows_affected() > 0)
     }
 
     /// Overwrite just one cached event's `attendees_json` (specs/0038 WS3 — the

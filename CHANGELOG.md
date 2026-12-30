@@ -19,7 +19,11 @@ redesign has been through real use. Git tags are plain `vX.Y.Z`.
 
 ## [Unreleased]
 
-_(nothing yet)_
+### Fixed
+
+- **Names and photos right after you connect Google Calendar.** Group members, colleagues' names and their photos now arrive with the first sync, not up to ten minutes later, and pages you already have open update by themselves.
+- **Colleagues' names on Today.** When an invitation carries only an email address, Today now shows the name from your organization's directory, as People already did.
+- **Sync now checks your organization's settings again.** If an admin has just allowed directory or group access, Nixon picks it up straight away. Before, it could take up to a week.
 
 ## [0.19.4] - 2026-12-29
 

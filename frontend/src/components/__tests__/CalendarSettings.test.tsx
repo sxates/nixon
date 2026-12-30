@@ -464,6 +464,28 @@ describe('CalendarSettings — enhanced attendee details (specs/0038 WS3)', () =
     expect(screen.getAllByText('checking…')).toHaveLength(2);
   });
 
+  it('Sync now shows a permission the organization has just allowed', async () => {
+    let allowed = false;
+    mockBackend(CONNECTED_STATUS, {
+      api_google_capabilities: () => ({
+        canExpandGroups: true,
+        canFetchPhotos: allowed,
+        probedAt: '2026-12-30T00:00:00Z',
+      }),
+      api_google_calendar_sync_now: () => {
+        allowed = true;
+        return { kind: 'synced', calendars: [], durationMs: 5 };
+      },
+    });
+    render(<CalendarSettings />);
+
+    await screen.findByText('not available');
+    fireEvent.click(screen.getByRole('button', { name: /sync now/i }));
+
+    await waitFor(() => expect(screen.queryByText('not available')).toBeNull());
+    expect(screen.getByText('on')).toBeInTheDocument();
+  });
+
   it('does not query capabilities while Google is disconnected', async () => {
     mockBackend({ configured: true, connected: false });
     render(<CalendarSettings />);

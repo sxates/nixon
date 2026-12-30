@@ -213,3 +213,20 @@ No change to scopes, requests or storage; only the words change.
   exception. It now says only that Nixon reads it without contacting a calendar service.
 - Both extra scopes stay (owner, 2026-12-29). The "unverified app" note stays until Google
   approves the app.
+
+---
+
+## Amendment 3 — When Nixon asks what the organization allows
+
+Date: 2026-12-30. Raised by: recording the review video, where a new connection showed no names or
+photos. No change to scopes, hosts or what is stored.
+
+- The connect-time probe now runs before the first sync, not after it. That sync's enrichment reads
+  the flags, so it used to skip itself on every new connection.
+- **Sync now** probes again while either capability is off or unknown. This narrows "zero extra
+  egress on unsupported accounts": background syncs still make no such request between weekly
+  probes, but a click makes two small ones. A refusal otherwise outlived the admin's fix by up to
+  7 days.
+- Directory names now also replace email-only names on cached events, so Today shows them. They go
+  with the event cache on Disconnect.
+- An enrichment pass that changed something emits `google-calendar-synced`, so open pages refresh.

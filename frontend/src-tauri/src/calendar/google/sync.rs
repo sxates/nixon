@@ -90,8 +90,8 @@ const MAX_RESULTS: &str = "250";
 /// Per-request HTTP bound so a dead network can't stall an agenda build that
 /// awaited [`sync_if_stale`] (reqwest's default is *no* timeout).
 const HTTP_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(15);
-/// Bound on the startup capability probe (specs/0075).
-const PROBE_TIMEOUT: std::time::Duration = HTTP_TIMEOUT;
+/// Bound on a capability probe that something waits for (specs/0075).
+pub(super) const PROBE_TIMEOUT: std::time::Duration = HTTP_TIMEOUT;
 
 /// ± window for the title+time attendee fallback — mirrors the EventKit
 /// fallback's 4-hour search window (`eventkit::read_event_attendees`).
