@@ -19,7 +19,13 @@ redesign has been through real use. Git tags are plain `vX.Y.Z`.
 
 ## [Unreleased]
 
-_(nothing yet)_
+### Changed
+
+- Settings > Calendar now says more clearly what Nixon reads from Google, including names from your organization's directory, and when meeting details can leave your Mac: only if you choose an outside AI service or turn on Agent access.
+
+### Internal
+
+- Calendar settings copy corrected ahead of Google's sensitive-scope review (ADR-0010 Amendment 2). No change to scopes or requests.
 
 ## [0.19.3] - 2026-12-19
 
