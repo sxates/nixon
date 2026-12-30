@@ -238,7 +238,7 @@ pub async fn api_google_calendar_disconnect<R: Runtime>(app: AppHandle<R>) -> Re
         Some(store) => oauth::revoke_and_clear(store).await,
         None => Ok(()), // no store ⇒ no token was ever persisted
     };
-    GoogleCalendarRepository::purge_all(&pool)
+    sync::purge_when_idle(&pool)
         .await
         .map_err(|e| format!("Could not clear the local Google Calendar data: {e}"))?;
     // Purge cached attendee photos too (specs/0038 WS3, ADR-0010): no photo data

@@ -40,14 +40,19 @@ impl AttendeePhotosRepository {
     /// Insert or replace one attendee's cached photo (last-writer-wins on the
     /// normalized email). Stamps `fetched_at` for staleness re-fetch. The key is
     /// routed through [`normalize_email`] so it matches every lookup site.
+    ///
+    /// Saves nothing, and returns `false`, once the Google account is gone: a
+    /// download still running when the user disconnects must not put a photo back
+    /// after [`clear_photos`]. The check is part of the write, so there is no gap.
     pub async fn upsert_photo(
         pool: &SqlitePool,
         email: &str,
         data_uri: &str,
         fetched_at: &str,
-    ) -> Result<(), SqlxError> {
-        sqlx::query(
-            "INSERT INTO attendee_photos (email, photo_data_uri, fetched_at) VALUES (?, ?, ?)
+    ) -> Result<bool, SqlxError> {
+        let done = sqlx::query(
+            "INSERT INTO attendee_photos (email, photo_data_uri, fetched_at)
+             SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM google_calendar_account)
              ON CONFLICT(email) DO UPDATE SET
                  photo_data_uri = excluded.photo_data_uri,
                  fetched_at = excluded.fetched_at",
@@ -57,7 +62,7 @@ impl AttendeePhotosRepository {
         .bind(fetched_at)
         .execute(pool)
         .await?;
-        Ok(())
+        Ok(done.rows_affected() > 0)
     }
 
     /// Every cached photo's `fetched_at` as a `normalized email → fetched_at`
@@ -109,7 +114,40 @@ impl AttendeePhotosRepository {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::database::repositories::google_calendar::GoogleCalendarRepository;
     use sqlx::sqlite::SqlitePoolOptions;
+
+    async fn connected_db() -> SqlitePool {
+        let pool = memory_db().await;
+        GoogleCalendarRepository::set_account(&pool, "me@x.com")
+            .await
+            .unwrap();
+        pool
+    }
+
+    /// The privacy page says disconnecting deletes the photos.
+    #[tokio::test]
+    async fn a_download_that_finishes_after_disconnect_saves_nothing() {
+        let pool = connected_db().await;
+        let save = || {
+            AttendeePhotosRepository::upsert_photo(
+                &pool,
+                "a@x.com",
+                "data:image/png;base64,aaa",
+                "2026-12-30T00:00:00+00:00",
+            )
+        };
+        assert!(save().await.unwrap());
+
+        GoogleCalendarRepository::purge_all(&pool).await.unwrap();
+        AttendeePhotosRepository::clear_photos(&pool).await.unwrap();
+
+        assert!(!save().await.unwrap());
+        assert!(AttendeePhotosRepository::all_photos(&pool)
+            .await
+            .unwrap()
+            .is_empty());
+    }
 
     /// Fresh in-memory SQLite through the app's real migration set (mirrors the
     /// sibling repos) — so this also proves the 20260709000400 migration runs.
@@ -128,7 +166,7 @@ mod tests {
 
     #[tokio::test]
     async fn upsert_get_all_and_clear_roundtrip() {
-        let pool = memory_db().await;
+        let pool = connected_db().await;
         assert!(AttendeePhotosRepository::get_photo(&pool, "a@x.com")
             .await
             .unwrap()
@@ -181,7 +219,7 @@ mod tests {
 
     #[tokio::test]
     async fn fetched_at_map_returns_normalized_freshness_keys() {
-        let pool = memory_db().await;
+        let pool = connected_db().await;
         AttendeePhotosRepository::upsert_photo(
             &pool,
             "  Priya@X.com ",

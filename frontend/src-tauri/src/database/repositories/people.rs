@@ -570,6 +570,12 @@ mod tests {
             .await
             .unwrap();
 
+        // Photos are only kept while a Google account is connected.
+        crate::database::repositories::google_calendar::GoogleCalendarRepository::set_account(
+            &pool, "me@example.com",
+        )
+        .await
+        .unwrap();
         let uri = "data:image/png;base64,QUJD";
         AttendeePhotosRepository::upsert_photo(
             &pool,

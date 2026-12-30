@@ -181,16 +181,20 @@ pub(super) async fn fetch_attendee_photos(
         };
         match people_api::fetch_photo_bytes(client, url).await {
             Ok(Some(data_uri)) => {
-                if let Err(e) =
-                    AttendeePhotosRepository::upsert_photo(pool, &key, &data_uri, &now.to_rfc3339())
-                        .await
+                match AttendeePhotosRepository::upsert_photo(
+                    pool,
+                    &key,
+                    &data_uri,
+                    &now.to_rfc3339(),
+                )
+                .await
                 {
-                    log::warn!(
+                    Ok(true) => fetched += 1,
+                    Ok(false) => break, // disconnected meanwhile — stop downloading
+                    Err(e) => log::warn!(
                         "google calendar: could not cache an attendee photo ({}): {e}",
                         redact_email(&key)
-                    );
-                } else {
-                    fetched += 1;
+                    ),
                 }
             }
             Ok(None) => {} // no usable photo bytes → initials for this attendee

@@ -230,3 +230,5 @@ photos. No change to scopes, hosts or what is stored.
 - Directory names now also replace email-only names on cached events, so Today shows them. They go
   with the event cache on Disconnect.
 - An enrichment pass that changed something emits `google-calendar-synced`, so open pages refresh.
+- Disconnect waits (capped) for a running sync before it purges, and a photo is only written while an
+  account is connected, so nothing still in flight outlives the purge.

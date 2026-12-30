@@ -307,6 +307,12 @@ async fn list_joins_cached_photo_by_normalized_email() {
     let carol = PeopleRepository::create(&pool, "Carol", None, None, None)
         .await
         .unwrap();
+    // Photos are only kept while a Google account is connected.
+    app_lib::database::repositories::google_calendar::GoogleCalendarRepository::set_account(
+        &pool, "me@x.com",
+    )
+    .await
+    .unwrap();
     AttendeePhotosRepository::upsert_photo(
         &pool,
         "alice@x.com",
