@@ -9,14 +9,17 @@
 //! Everything here is **best-effort and non-fatal**: no probe failure may break
 //! connect or sync. Transient/network failures leave the flag unprobed (`NULL`)
 //! so a later pass retries — we never latch a transient error to `false`. The
-//! probe is stale-gated ([`STALE_AFTER`]) so it runs at connect and then at most
-//! weekly, not on every sync.
+//! probe is stale-gated ([`STALE_AFTER`]): it runs at connect, BEFORE the first
+//! sync (whose enrichment reads the flags), then at most weekly. "Sync now" also
+//! asks again while anything is off, so an admin's fix doesn't take a week to show.
 
 use chrono::{DateTime, Duration, Utc};
 use tauri::{AppHandle, Runtime};
 
 use super::{cloud_identity, people_api, sync};
-use crate::database::repositories::google_calendar::GoogleCalendarRepository;
+use crate::database::repositories::google_calendar::{
+    GoogleCalendarRepository, GoogleCapabilities,
+};
 use crate::secrets;
 
 /// Re-probe only when the last probe is older than this (or never ran).
@@ -51,6 +54,37 @@ pub async fn probe_if_stale<R: Runtime>(app: &AppHandle<R>) {
         return;
     }
     probe_and_store(app).await;
+}
+
+/// "Sync now": ask Google again unless everything is already on, bounded so a
+/// hung request can't hold up the sync the person is waiting for.
+pub async fn recheck_if_not_all_on<R: Runtime>(app: &AppHandle<R>) {
+    if sync::auth_required() {
+        return; // only a reconnect helps
+    }
+    let Some(pool) = sync::db_pool(app) else {
+        return;
+    };
+    match GoogleCalendarRepository::get_capabilities(&pool).await {
+        Ok(Some(caps)) if !all_on(&caps) => probe_bounded(app).await,
+        Ok(_) => {} // everything is on, or not connected
+        Err(e) => log::warn!("google calendar: could not read capabilities to recheck: {e}"),
+    }
+}
+
+/// [`probe_and_store`], capped at [`sync::PROBE_TIMEOUT`]. A timeout leaves the
+/// flags as they were for a later pass.
+pub async fn probe_bounded<R: Runtime>(app: &AppHandle<R>) {
+    if tokio::time::timeout(sync::PROBE_TIMEOUT, probe_and_store(app))
+        .await
+        .is_err()
+    {
+        log::warn!("google calendar: capability probe timed out; will retry later");
+    }
+}
+
+fn all_on(caps: &GoogleCapabilities) -> bool {
+    caps.can_expand_groups == Some(true) && caps.can_fetch_photos == Some(true)
 }
 
 /// Run the capability probe once and persist the flags. Best-effort by
@@ -122,5 +156,26 @@ pub async fn probe_and_store<R: Runtime>(app: &AppHandle<R>) {
         log::info!(
             "google calendar: capabilities probed (expand_groups={group:?}, fetch_photos={photos:?})"
         );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// "Sync now" asks Google again after a refusal or an inconclusive probe, and
+    /// makes no extra request once everything is on.
+    #[test]
+    fn only_a_full_grant_skips_the_recheck() {
+        let caps = |groups, photos| GoogleCapabilities {
+            can_expand_groups: groups,
+            can_fetch_photos: photos,
+            probed_at: None,
+        };
+        assert!(all_on(&caps(Some(true), Some(true))));
+        assert!(!all_on(&caps(Some(true), Some(false))));
+        assert!(!all_on(&caps(Some(false), Some(true))));
+        assert!(!all_on(&caps(Some(true), None)));
+        assert!(!all_on(&caps(None, None)));
     }
 }

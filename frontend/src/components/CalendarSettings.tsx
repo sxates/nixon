@@ -362,6 +362,8 @@ export function CalendarSettings() {
     } finally {
       setGoogleSyncing(false);
     }
+    // Sync now also rechecks what the organization allows.
+    setCapabilities(await getGoogleCapabilities());
     await refreshGoogleStatus();
   }, [reportSyncOutcome, refreshGoogleStatus]);
 

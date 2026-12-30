@@ -14,7 +14,7 @@ use std::time::Instant;
 use anyhow::{Context, Result};
 use serde_json::json;
 use sqlx::SqlitePool;
-use tauri::{AppHandle, Runtime};
+use tauri::{AppHandle, Emitter, Runtime};
 
 use super::photos::fetch_attendee_photos;
 use super::{cloud_identity, sync};
@@ -24,7 +24,9 @@ use crate::database::repositories::owner_emails::OwnerEmailsRepository;
 static ENRICH_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
 /// Spawn the enrichment pass with the sync pass's access token. Never blocks
-/// the caller; a pass already running makes this one a no-op.
+/// the caller; a pass already running makes this one a no-op. A pass that wrote
+/// something emits [`sync::SYNCED_EVENT`], because the sync's own event went out
+/// before the names and photos arrived.
 pub(super) fn spawn_enrichment<R: Runtime>(app: &AppHandle<R>, token: String) {
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
@@ -35,11 +37,17 @@ pub(super) fn spawn_enrichment<R: Runtime>(app: &AppHandle<R>, token: String) {
         let Some(pool) = sync::db_pool(&app) else {
             return;
         };
-        run_enrichment(&pool, &token).await;
+        let changed = run_enrichment(&pool, &token).await;
+        if changed > 0 {
+            if let Err(e) = app.emit(sync::SYNCED_EVENT, json!({ "changed": changed })) {
+                log::error!("google calendar: could not emit {}: {e}", sync::SYNCED_EVENT);
+            }
+        }
     });
 }
 
-async fn run_enrichment(pool: &SqlitePool, token: &str) {
+/// Returns how many cached rows the pass changed.
+async fn run_enrichment(pool: &SqlitePool, token: &str) -> usize {
     let caps = GoogleCalendarRepository::get_capabilities(pool)
         .await
         .ok()
@@ -47,13 +55,13 @@ async fn run_enrichment(pool: &SqlitePool, token: &str) {
     let can_expand = caps.as_ref().and_then(|c| c.can_expand_groups) == Some(true);
     let can_photos = caps.as_ref().and_then(|c| c.can_fetch_photos) == Some(true);
     if !can_expand && !can_photos {
-        return;
+        return 0;
     }
     let client = match sync::http_client() {
         Ok(c) => c,
         Err(e) => {
             log::warn!("google calendar: enrichment skipped (no HTTP client): {e:#}");
-            return;
+            return 0;
         }
     };
     let started = Instant::now();
@@ -61,6 +69,7 @@ async fn run_enrichment(pool: &SqlitePool, token: &str) {
     // DL flattening: only when the org granted Cloud Identity access. One
     // group's failure never aborts the pass; the labeled-DL floor stands.
     let mut dl_groups = 0usize;
+    let mut changed = 0usize;
     if can_expand {
         let owner_emails: HashSet<String> = OwnerEmailsRepository::list(pool)
             .await
@@ -68,7 +77,10 @@ async fn run_enrichment(pool: &SqlitePool, token: &str) {
             .into_iter()
             .collect();
         match expand_distribution_lists(pool, &client, token, &owner_emails).await {
-            Ok(n) => dl_groups = n,
+            Ok((resolved, events)) => {
+                dl_groups = resolved;
+                changed += events;
+            }
             Err(e) => log::warn!("google calendar: DL expansion pass failed (floor stands): {e:#}"),
         }
     }
@@ -77,16 +89,23 @@ async fn run_enrichment(pool: &SqlitePool, token: &str) {
     // Any failure degrades to initials.
     let photos = if !can_photos {
         "off"
-    } else if let Err(e) = fetch_attendee_photos(pool, &client, token).await {
-        log::warn!("google calendar: attendee photo pass failed (initials stand): {e:#}");
-        "failed"
     } else {
-        "ok"
+        match fetch_attendee_photos(pool, &client, token).await {
+            Ok(n) => {
+                changed += n;
+                "ok"
+            }
+            Err(e) => {
+                log::warn!("google calendar: attendee photo pass failed (initials stand): {e:#}");
+                "failed"
+            }
+        }
     };
     log::info!(
-        "google calendar: enrichment pass dl_groups={dl_groups} photos={photos} duration_ms={}",
+        "google calendar: enrichment pass dl_groups={dl_groups} photos={photos} changed={changed} duration_ms={}",
         started.elapsed().as_millis()
     );
+    changed
 }
 
 // ---------------------------------------------------------------------------
@@ -131,13 +150,13 @@ enum DlMark {
 ///     real person the heuristic misflagged seeds normally and stops being
 ///     re-queried (finding #1).
 ///
-/// Returns how many DL addresses were resolved this pass.
+/// Returns how many DL addresses were resolved this pass, and how many events changed.
 async fn expand_distribution_lists(
     pool: &SqlitePool,
     client: &reqwest::Client,
     token: &str,
     owner_emails: &HashSet<String>,
-) -> Result<usize> {
+) -> Result<(usize, usize)> {
     use crate::database::repositories::owner_emails::normalize_email;
 
     let rows = GoogleCalendarRepository::events_with_distribution_lists(pool)
@@ -148,6 +167,7 @@ async fn expand_distribution_lists(
     // same DL invited to many meetings into one Cloud Identity round-trip).
     let mut resolved: std::collections::HashMap<String, DlResolution> =
         std::collections::HashMap::new();
+    let mut events_changed = 0usize;
 
     for row in rows {
         let mut attendees: Vec<serde_json::Value> = match serde_json::from_str(&row.attendees_json)
@@ -261,10 +281,12 @@ async fn expand_distribution_lists(
                     "google calendar: could not save expanded attendees for '{}': {e}",
                     row.id
                 );
+            } else {
+                events_changed += 1;
             }
         }
     }
-    Ok(resolved.len())
+    Ok((resolved.len(), events_changed))
 }
 
 /// Resolve one DL-flagged address against Cloud Identity, collapsing every

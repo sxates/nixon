@@ -90,8 +90,8 @@ const MAX_RESULTS: &str = "250";
 /// Per-request HTTP bound so a dead network can't stall an agenda build that
 /// awaited [`sync_if_stale`] (reqwest's default is *no* timeout).
 const HTTP_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(15);
-/// Bound on the startup capability probe (specs/0075).
-const PROBE_TIMEOUT: std::time::Duration = HTTP_TIMEOUT;
+/// Bound on a capability probe that something waits for (specs/0075).
+pub(super) const PROBE_TIMEOUT: std::time::Duration = HTTP_TIMEOUT;
 
 /// ± window for the title+time attendee fallback — mirrors the EventKit
 /// fallback's 4-hour search window (`eventkit::read_event_attendees`).
@@ -182,6 +182,22 @@ pub async fn sync_all<R: Runtime>(app: &AppHandle<R>, trigger: SyncTrigger) -> R
         spawn_enrichment(app, token);
     }
     result
+}
+
+/// Disconnect: delete the account, sync state and cached events once no sync is
+/// writing them, so a pass that was running can't put events back afterwards. The
+/// token is already gone, so that pass ends at its next request; the wait is
+/// capped all the same, and the purge always runs.
+pub(super) async fn purge_when_idle(pool: &SqlitePool) -> Result<(), sqlx::Error> {
+    purge_after(&SYNC_LOCK, pool).await
+}
+
+async fn purge_after(lock: &tokio::sync::Mutex<()>, pool: &SqlitePool) -> Result<(), sqlx::Error> {
+    let guard = tokio::time::timeout(super::sync_outcome::MANUAL_WAIT, lock.lock()).await;
+    if guard.is_err() {
+        log::warn!("google calendar: disconnecting while a sync is still running");
+    }
+    GoogleCalendarRepository::purge_all(pool).await
 }
 
 /// The DB pool when an account is connected; `None` before DB init or when
@@ -1196,6 +1212,35 @@ mod tests {
             .await
             .expect("migrations");
         pool
+    }
+
+    /// Disconnecting mid-sync: the running pass writes one more event before it
+    /// lets go. Purging without waiting for it would leave that event behind.
+    #[tokio::test]
+    async fn disconnect_waits_for_a_running_sync_before_deleting() {
+        let pool = memory_db().await;
+        GoogleCalendarRepository::set_account(&pool, "me@example.com")
+            .await
+            .unwrap();
+        let lock = std::sync::Arc::new(tokio::sync::Mutex::new(()));
+        let running = lock.clone().lock_owned().await;
+        let sync_pool = pool.clone();
+        let sync = tokio::spawn(async move {
+            tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+            let row = dup_row("primary", "late", None, "2026-07-08T09:00:00+00:00", None);
+            GoogleCalendarRepository::upsert_event(&sync_pool, &row)
+                .await
+                .unwrap();
+            drop(running);
+        });
+
+        purge_after(&lock, &pool).await.unwrap();
+        sync.await.unwrap();
+
+        assert!(GoogleCalendarRepository::all_attendees_json(&pool)
+            .await
+            .unwrap()
+            .is_empty());
     }
 
     async fn registered_calendar(pool: &SqlitePool, id: &str) -> GoogleCalendarSyncRow {
