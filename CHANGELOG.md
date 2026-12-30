@@ -19,6 +19,10 @@ redesign has been through real use. Git tags are plain `vX.Y.Z`.
 
 ## [Unreleased]
 
+_(nothing yet)_
+
+## [0.19.4] - 2026-12-29
+
 ### Changed
 
 - Settings > Calendar now says more clearly what Nixon reads from Google, including names from your organization's directory, and when meeting details can leave your Mac: only if you choose an outside AI service or turn on Agent access.
