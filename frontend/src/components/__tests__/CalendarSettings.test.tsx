@@ -38,8 +38,9 @@ import { CalendarSettings } from '../CalendarSettings';
 import type { GoogleCalendarStatus } from '@/lib/googleCalendar';
 
 const PRIVACY_COPY =
-  'Read-only. Nixon downloads event details (titles, times, attendees) to this Mac. ' +
-  'Your recordings, transcripts, and notes are never uploaded — to Google or anyone.';
+  'Read-only. Nixon downloads event details (titles, times, attendees) to this Mac and ' +
+  'uploads nothing to Google. Your recordings stay on this Mac. Transcripts, notes, meeting ' +
+  'titles and attendees leave it only if you choose an outside AI service or turn on Agent access.';
 
 const CONNECTED_STATUS: GoogleCalendarStatus = {
   configured: true,
@@ -397,6 +398,8 @@ describe('CalendarSettings — enhanced attendee details (specs/0038 WS3)', () =
     render(<CalendarSettings />);
 
     expect(await screen.findByText('Enhanced attendee details')).toBeInTheDocument();
+    // The disclosure names both things the directory scope is used for (ADR-0010 Amendment 2).
+    expect(screen.getByText(/organization's directory \(for names and profile photos\)/)).toBeInTheDocument();
     // DL expansion allowed by the org; photos denied by policy.
     expect(await screen.findByText('expanding to members')).toBeInTheDocument();
     expect(screen.getByText('not available')).toBeInTheDocument();

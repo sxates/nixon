@@ -50,13 +50,14 @@ const CALENDAR_STATUS_LABEL: Record<CalendarAccessStatus, string> = {
 };
 
 /**
- * ADR-0010 privacy copy — verbatim; do not reword without amending the ADR.
+ * ADR-0010 privacy copy (Amendment 2) — verbatim; do not reword without amending the ADR.
  * Kept as a single string so it renders as one text node (and tests can match
  * it exactly).
  */
 const GOOGLE_PRIVACY_COPY =
-  'Read-only. Nixon downloads event details (titles, times, attendees) to this Mac. ' +
-  'Your recordings, transcripts, and notes are never uploaded — to Google or anyone.';
+  'Read-only. Nixon downloads event details (titles, times, attendees) to this Mac and ' +
+  'uploads nothing to Google. Your recordings stay on this Mac. Transcripts, notes, meeting ' +
+  'titles and attendees leave it only if you choose an outside AI service or turn on Agent access.';
 
 /**
  * Supplementary disclosure for the best-effort enrichment scopes (specs/0038 WS3,
@@ -65,9 +66,9 @@ const GOOGLE_PRIVACY_COPY =
  */
 const GOOGLE_ENRICHMENT_COPY =
   'When your organization allows it, Nixon also reads group membership (to list who a ' +
-  'distribution list invites) and directory profile photos — read-only, and stored only ' +
-  'on this Mac. If your organization restricts them, Meetings simply show the group ' +
-  'address and initials, with nothing extra downloaded.';
+  "distribution list invites) and your organization's directory (for names and profile " +
+  'photos) — read-only, and stored on this Mac. If your organization restricts them, ' +
+  'Meetings simply show the group address and initials.';
 
 /** One "Enhanced attendee details" status line, driven by a tri-state capability flag. */
 function CapabilityRow({
@@ -437,7 +438,7 @@ export function CalendarSettings() {
             ) : (
               <>
                 {calendarStatus ? CALENDAR_STATUS_LABEL[calendarStatus] : 'Checking…'}
-                {' — '}read on-device; your calendar data never leaves this Mac.
+                {' — '}read on this Mac, without contacting a calendar service.
               </>
             )
           }

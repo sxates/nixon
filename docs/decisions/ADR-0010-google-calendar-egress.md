@@ -194,3 +194,22 @@ alternative if consent-screen minimalism later matters.
 - [ ] Packet-capture re-verification of the egress boundary; Settings privacy copy updated;
       Settings surfaces capability availability honestly ("Enhanced attendee details:
       available / not available on this account").
+
+---
+
+## Amendment 2 — Settings copy that matches what leaves the Mac
+
+Status: **Accepted** (owner, 2026-12-29). Date: 2026-12-29. Raised by: preparing Google's
+sensitive-scope review, where this screen appears in the demo video.
+
+No change to scopes, requests or storage; only the words change.
+
+- The privacy copy said recordings, transcripts and notes "are never uploaded — to Google or
+  anyone". That is true of Google, but not once the user picks an outside AI service or turns on
+  Agent access (ADR-0018). The copy now says so, and that recordings stay on the Mac.
+- The enrichment copy named only profile photos. `directory.readonly` is also used for names
+  (`people_api.rs`, `readMask=names,emailAddresses,photos`), so the copy now names both.
+- The macOS Calendar row said "your calendar data never leaves this Mac", which has the same
+  exception. It now says only that Nixon reads it without contacting a calendar service.
+- Both extra scopes stay (owner, 2026-12-29). The "unverified app" note stays until Google
+  approves the app.
