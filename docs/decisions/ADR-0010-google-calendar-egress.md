@@ -209,5 +209,7 @@ No change to scopes, requests or storage; only the words change.
   Agent access (ADR-0018). The copy now says so, and that recordings stay on the Mac.
 - The enrichment copy named only profile photos. `directory.readonly` is also used for names
   (`people_api.rs`, `readMask=names,emailAddresses,photos`), so the copy now names both.
+- The macOS Calendar row said "your calendar data never leaves this Mac", which has the same
+  exception. It now says only that Nixon reads it without contacting a calendar service.
 - Both extra scopes stay (owner, 2026-12-29). The "unverified app" note stays until Google
   approves the app.

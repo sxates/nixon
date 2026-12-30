@@ -438,7 +438,7 @@ export function CalendarSettings() {
             ) : (
               <>
                 {calendarStatus ? CALENDAR_STATUS_LABEL[calendarStatus] : 'Checking…'}
-                {' — '}read on-device; your calendar data never leaves this Mac.
+                {' — '}read on this Mac, without contacting a calendar service.
               </>
             )
           }
