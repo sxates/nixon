@@ -19,6 +19,10 @@ redesign has been through real use. Git tags are plain `vX.Y.Z`.
 
 ## [Unreleased]
 
+_(nothing yet)_
+
+## [0.19.5] - 2026-12-30
+
 ### Fixed
 
 - **Names and photos right after you connect Google Calendar.** Group members, colleagues' names and their photos now arrive with the first sync, not up to ten minutes later, and pages you already have open update by themselves.
