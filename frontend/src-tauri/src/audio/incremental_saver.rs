@@ -7,6 +7,13 @@ use std::path::{Path, PathBuf};
 
 use super::ffmpeg::find_ffmpeg_path;
 
+/// One line of an FFmpeg concat list. The folder is named after the Meeting, so the path may
+/// hold an apostrophe ("Brian's 1:1"), which ends the quoted path unless it is escaped.
+pub(super) fn concat_list_line(path: &Path) -> String {
+    let escaped = path.display().to_string().replace('\'', "'\\''");
+    format!("file '{escaped}'\n")
+}
+
 /// Audio data without device type (we only store mixed audio)
 #[derive(Clone)]
 struct AudioData {
@@ -265,7 +272,7 @@ impl IncrementalAudioSaver {
 
             // Use absolute path for FFmpeg (required for safe mode)
             let abs_path = checkpoint_path.canonicalize()?;
-            list_content.push_str(&format!("file '{}'\n", abs_path.display()));
+            list_content.push_str(&concat_list_line(&abs_path));
         }
 
         std::fs::write(&list_file, list_content)?;
@@ -433,7 +440,7 @@ pub async fn recover_audio_from_checkpoints(
         let path = path
             .canonicalize()
             .map_err(|e| format!("Failed to canonicalize path: {}", e))?;
-        concat_content.push_str(&format!("file '{}'\n", path.display()));
+        concat_content.push_str(&concat_list_line(&path));
     }
 
     std::fs::write(&concat_file_path, concat_content)
@@ -592,6 +599,31 @@ mod tests {
         assert!(final_path.exists());
 
         // Verify checkpoints directory deleted
+        assert!(!meeting_folder.join(".checkpoints").exists());
+    }
+
+    /// A Meeting titled "Brian's 1:1" records into a folder with an apostrophe in its name,
+    /// and the pieces still have to become one file: at Stop and in the older recovery.
+    #[tokio::test]
+    async fn an_apostrophe_in_the_folder_name_does_not_break_the_merge() {
+        let temp_dir = tempdir().unwrap();
+        let meeting_folder = temp_dir.path().join("Brian's 'weekly' 1_1_2027-01-01");
+        std::fs::create_dir_all(meeting_folder.join(".checkpoints")).unwrap();
+
+        // Recovery after a crash: the chunks are there, `finalize` never ran.
+        let mut saver = IncrementalAudioSaver::new(meeting_folder.clone(), 48000).unwrap();
+        feed_audio(&mut saver, 60);
+        assert_eq!(saver.checkpoint_count, 2);
+        let recovered =
+            recover_audio_from_checkpoints(meeting_folder.to_string_lossy().into_owned(), 48000)
+                .await
+                .unwrap();
+        assert_eq!(recovered.status, "success", "{}", recovered.message);
+
+        // Stop.
+        std::fs::remove_file(meeting_folder.join("audio.mp4")).unwrap();
+        let final_path = saver.finalize().await.unwrap();
+        assert!(std::fs::metadata(final_path).unwrap().len() > 0);
         assert!(!meeting_folder.join(".checkpoints").exists());
     }
 

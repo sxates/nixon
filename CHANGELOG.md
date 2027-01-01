@@ -19,7 +19,9 @@ redesign has been through real use. Git tags are plain `vX.Y.Z`.
 
 ## [Unreleased]
 
-_(nothing yet)_
+### Fixed
+
+- **Meetings with an apostrophe in the title.** Stopping a recording named like “Brian's 1:1” could leave it without its finished audio file, and Nixon then called it an “Unfinished recording” at every start. Its audio is now put together as it should be.
 
 ## [0.19.5] - 2026-12-30
 
