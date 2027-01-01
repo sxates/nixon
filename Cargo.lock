@@ -3722,7 +3722,7 @@ dependencies = [
 
 [[package]]
 name = "nixon"
-version = "0.19.5"
+version = "0.19.6"
 dependencies = [
  "accessibility",
  "accessibility-sys",
