@@ -1415,9 +1415,7 @@ fn ffmpeg_concat(inputs: &[PathBuf], output: &Path) -> Result<()> {
     for path in &existing {
         // Absolute paths for FFmpeg's `-safe 0` mode.
         let abs = path.canonicalize()?;
-        // Escape single quotes per the concat demuxer's quoting rules.
-        let escaped = abs.display().to_string().replace('\'', "'\\''");
-        list_content.push_str(&format!("file '{}'\n", escaped));
+        list_content.push_str(&super::incremental_saver::concat_list_line(&abs));
     }
     std::fs::write(&list_file, list_content)?;
 
